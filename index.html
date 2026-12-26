@@ -173,7 +173,7 @@ footer{background:var(--petrol-d);color:#b9d3d9;padding:20px 0;font-size:13.5px}
 </section>
 <main class="wrap" id="app"></main>
 <div id="cmpbar" hidden role="status"></div>
-<footer><div class="wrap"><span id="fneg">Autoplaza</span> · Cuotas orientativas, no son una oferta de financiación. · <a href="#admin" style="color:#b9d3d9">Acceso vendedor</a></div></footer>
+<footer><div class="wrap"><span id="fneg">Autoplaza</span> · Cuotas orientativas, no son una oferta de financiación. · <a href="#aviso-legal" style="color:#b9d3d9">Aviso legal</a> · <a href="#privacidad" style="color:#b9d3d9">Privacidad</a> · <a href="#cookies" style="color:#b9d3d9">Cookies</a> · <a href="#admin" style="color:#b9d3d9">Acceso vendedor</a></div></footer>
 
 <script src="supabase.min.js"></script>
 <script>
@@ -324,7 +324,7 @@ function viewCar(id){const c=CARS.find(x=>x.id===id);if(!c)return viewList();
     <div class="field"><label for="x-tel">Teléfono</label><input id="x-tel" type="tel" autocomplete="tel" placeholder="600 000 000"></div>
     <div class="field"><label for="x-entrada">Tu coche actual como entrada (opcional)</label><input id="x-entrada" type="text" placeholder="Marca, modelo, año y km"></div>
     <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input id="x-envio" type="checkbox"> Quiero entrega a domicilio</label>
-    <button class="btn block" type="submit">Quiero verlo</button><div id="x-msg" role="status"></div></form>
+    ${legalNota()}<button class="btn block" type="submit">Quiero verlo</button><div id="x-msg" role="status"></div></form>
    <button class="btn sec block" style="margin-top:10px" data-fav="${c.id}" aria-pressed="${on}" id="x-fav">${on?'Quitar de favoritos':'Guardar en favoritos'}</button>
    ${waNeg(c)?`<a class="btn block" style="margin-top:10px" target="_blank" rel="noopener" href="${waNeg(c)}">Hablar con el vendedor por WhatsApp</a>`:''}
    <a class="btn sec block" style="margin-top:10px" target="_blank" rel="noopener" href="${wa(c)}">Enviar este coche por WhatsApp</a>
@@ -348,7 +348,7 @@ function viewSell(){return `<div class="page"><h1>Vende tu coche</h1><p style="c
   <div class="row2"><div class="field"><label for="s-anio">Año de matriculación</label><input id="s-anio" type="number" min="1990" max="2026"></div><div class="field"><label for="s-km">Kilómetros</label><input id="s-km" type="number" min="0"></div></div>
   <div class="row2"><div class="field"><label for="s-nom">Nombre</label><input id="s-nom" type="text" autocomplete="name"></div><div class="field"><label for="s-mail">Correo</label><input id="s-mail" type="email" autocomplete="email"></div></div>
   <div class="field"><label for="s-obs">Estado, extras o averías conocidas</label><textarea id="s-obs" rows="3"></textarea></div>
-  <button class="btn" type="submit">Pedir tasación</button><div id="s-msg" role="status"></div></form></div>`}
+  ${legalNota()}<button class="btn" type="submit">Pedir tasación</button><div id="s-msg" role="status"></div></form></div>`}
 function bindSell(){document.getElementById('s-form').onsubmit=async e=>{e.preventDefault();
  const g=i=>document.getElementById(i).value.trim();const m=document.getElementById('s-msg');
  const req=['s-marca','s-modelo','s-anio','s-km'].find(i=>!g(i))||(!/.+@.+\..+/.test(g('s-mail'))?'s-mail':'');
@@ -729,6 +729,42 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-leerdoc]'))leer
 document.addEventListener('change',e=>{const i=e.target;if(i&&i.id==='a-fotos'){const p=document.getElementById('a-prev');if(!p)return;
  p.innerHTML=[...i.files].map(f=>{const u=URL.createObjectURL(f);return '<img src="'+u+'" alt="" style="width:96px;height:64px;object-fit:cover;border-radius:6px;margin:0 8px 8px 0" onload="URL.revokeObjectURL(this.src)">'}).join('')+(i.files.length?'<div style="font-size:13px;color:var(--muted)">'+i.files.length+' foto(s) listas para subir al guardar.</div>':'')}});
 
+/* ---------- Textos legales (modelo; el titular debe completarlos y revisarlos) ---------- */
+function lg(v,txt){return v?esc(v):`<mark title="Falta este dato">[${txt}: completa en Panel › Negocio]</mark>`}
+function legalDatos(){return {razon:lg(NEG.razon,'nombre o razón social'),nif:lg(NEG.nif,'NIF o CIF'),dir:lg(NEG.direccion,'dirección'),mail:lg(NEG.email,'correo'),tel:NEG.telefono?'+'+esc(NEG.telefono):''}}
+function viewLegal(h){const d=legalDatos();let t,body;
+ if(h==='aviso-legal'){t='Aviso legal';body=`
+ <p>Este sitio web es titularidad de:</p>
+ <ul><li>Nombre o razón social: ${d.razon}</li><li>NIF o CIF: ${d.nif}</li><li>Domicilio: ${d.dir}</li><li>Correo electrónico: ${d.mail}</li>${d.tel?`<li>Teléfono: ${d.tel}</li>`:''}</ul>
+ <p>Si el titular está inscrito en el Registro Mercantil u otro registro público, deben constar aquí sus datos de inscripción (art. 10 de la Ley 34/2002, LSSI-CE).</p>
+ <h2>Objeto</h2><p>La web muestra vehículos de ocasión a la venta y permite pedir información, solicitar una tasación y guardar favoritos. La información de cada coche (precio, kilómetros, equipamiento, historial) es la que el titular tiene en el momento de publicarla. El precio final, la reserva y la compraventa se formalizan por escrito con el vendedor.</p>
+ <h2>Cuotas de financiación</h2><p>Las cuotas son orientativas y no constituyen una oferta vinculante. La financiación, si se contrata, la concede una entidad de crédito con su propia información precontractual.</p>
+ <h2>Propiedad intelectual</h2><p>Los textos, el diseño y el código son del titular o se usan con licencia. Las fotos de cada vehículo son del titular. No se pueden reproducir sin permiso.</p>
+ <h2>Responsabilidad</h2><p>El titular procura que la información sea exacta, pero no responde de errores tipográficos ni de la falta temporal de acceso a la web.</p>
+ <h2>Consumidores</h2><p>Las ventas a consumidores se rigen por el Texto Refundido de la Ley General para la Defensa de los Consumidores y Usuarios (RDL 1/2007), incluida la garantía legal y, en compra a distancia, el derecho de desistimiento de 14 días.</p>
+ <h2>Ley aplicable</h2><p>Legislación española. Para consumidores, los juzgados de su domicilio.</p>`}
+ else if(h==='privacidad'){t='Política de privacidad';body=`
+ <p>Esta política explica qué datos recoge la web y qué se hace con ellos, según el Reglamento (UE) 2016/679 (RGPD, art. 13) y la Ley Orgánica 3/2018 (art. 11).</p>
+ <h2>Responsable</h2><p>${d.razon} · NIF o CIF ${d.nif} · ${d.dir} · ${d.mail}</p>
+ <h2>Qué datos y para qué</h2>
+ <table class="why" style="background:#fff"><thead><tr><th>Cuándo</th><th>Datos</th><th>Finalidad</th><th>Base jurídica</th></tr></thead><tbody>
+ <tr><td>Pides información sobre un coche</td><td>Nombre, teléfono, coche de interés, coche de entrada y entrega a domicilio (opcional)</td><td>Contestarte y gestionar la posible venta</td><td>Tu petición, para aplicar medidas precontractuales (art. 6.1.b RGPD)</td></tr>
+ <tr><td>Pides una tasación</td><td>Datos de tu coche, nombre y correo</td><td>Valorar tu coche y contestarte</td><td>Tu petición (art. 6.1.b)</td></tr>
+ <tr><td>Creas una cuenta o entras con correo o con una red social</td><td>Correo o teléfono, nombre que da la red social, identificador de usuario</td><td>Que puedas entrar, guardar tus favoritos y consultar tus consultas</td><td>Tu consentimiento al registrarte (art. 6.1.a)</td></tr>
+ <tr><td>Compras un coche</td><td>Datos de la operación y datos de contacto</td><td>Contrato, factura y garantía</td><td>Ejecución del contrato y obligaciones legales (art. 6.1.b y c)</td></tr></tbody></table>
+ <h2>Quién más ve tus datos</h2><p>El titular usa estos proveedores para que la web funcione: Supabase (base de datos y acceso de usuarios; servidores en la UE, Irlanda) y GitHub Pages (alojamiento de la web). No se venden los datos ni se usan para publicidad. Si entras con Google, Facebook o Apple, esa empresa te identifica según su propia política. <mark>Revisa con tu asesor si estos proveedores implican transferencias fuera de la UE y qué garantías aplican.</mark></p>
+ <h2>Cuánto tiempo</h2><p>Las consultas sin venta se conservan <mark>[plazo: define cuánto, por ejemplo 12 meses]</mark> desde el último contacto. Los datos de ventas se conservan durante los plazos legales de garantía y de obligaciones fiscales y contables.</p>
+ <h2>Tus derechos</h2><p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a ${d.mail}. Si crees que no se han respetado, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener">aepd.es</a>).</p>`}
+ else{t='Política de cookies';body=`
+ <p>Esta web solo usa almacenamiento técnico en tu navegador (cookies y localStorage). Está exento de consentimiento por el art. 22.2 de la Ley 34/2002 (LSSI-CE), según la Guía sobre el uso de las cookies de la AEPD, por ser necesario para prestar el servicio que pides.</p>
+ <table class="why" style="background:#fff"><thead><tr><th>Qué guarda</th><th>Para qué</th><th>Duración</th></tr></thead><tbody>
+ <tr><td>Sesión de acceso (Supabase)</td><td>Mantenerte conectado si has entrado</td><td>Hasta que sales o caduca</td></tr>
+ <tr><td>Favoritos, comparador y búsquedas guardadas</td><td>Recordar tu selección en este navegador</td><td>Hasta que borras los datos del navegador</td></tr></tbody></table>
+ <p>La web no usa cookies de analítica, publicidad ni seguimiento. Si en el futuro se añaden, se pedirá tu consentimiento antes, con la opción de rechazar.</p>
+ <p><mark>Pendiente de decisión del titular:</mark> la web carga las tipografías desde Google Fonts, lo que envía tu dirección IP a Google. Conviene alojarlas en la propia web o pedir consentimiento antes.</p>
+ <p>Puedes borrar estos datos desde los ajustes de tu navegador.</p>`}
+ return `<div class="page" style="max-width:860px"><h1>${t}</h1><p style="color:var(--muted);font-size:13.5px">Modelo basado en la normativa citada. No sustituye el asesoramiento de un abogado. Los datos marcados en amarillo los completa el titular.</p>${body}</div>`}
+function legalNota(){return '<p class="lgs" style="margin:8px 0">Responsable: '+esc(NEG.razon||NEG.nombre||'Autoplaza')+'. Usamos tus datos para contestarte. Base: tu petición. Más información y derechos en la <a href="#privacidad">política de privacidad</a>.</p>'}
 /* ---------- Router ---------- */
 const app=document.getElementById('app');
 function updFav(){const n=document.getElementById('favn');n.hidden=!favs.length;n.textContent=favs.length;store.set(KEYS.fav,favs)}
@@ -741,6 +777,7 @@ function render(keep){
  else if(h==='importar'){app.innerHTML=viewImport()}
  else if(h==='comparar'){app.innerHTML=viewCompare();nav='coches'}
  else if(h==='admin'){app.innerHTML=viewAdmin()}
+ else if(h==='aviso-legal'||h==='privacidad'||h==='cookies'){app.innerHTML=viewLegal(h)}
  else {app.innerHTML=viewList(false);bindFilters();nav='coches'}
  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===nav));
  updFav();updCmp();if(keep!==true)window.scrollTo(0,0)}
