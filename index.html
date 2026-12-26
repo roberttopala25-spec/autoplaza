@@ -8,7 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:locale" content="es_ES">
 <meta property="og:title" content="Autoplaza | Coches de ocasión con garantía">
 <meta property="og:description" content="Mira nuestro stock: ficha técnica completa, etiqueta DGT, historial y cuota orientativa.">
-<meta property="og:image" content="https://roberttopala25-spec.github.io/autoplaza/og.png"><meta property="og:url" content="https://roberttopala25-spec.github.io/autoplaza/"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2a900'/%3E%3Cpath d='M5 20l3-7q1-2 4-2h8q3 0 4 2l3 7v4H5z' fill='%23093f4b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,6 +109,15 @@ input[type=range]{width:100%;accent-color:var(--petrol)}
 .foto{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
 .gal img{flex:0 0 100%;min-width:0;scroll-snap-align:start;aspect-ratio:3/2;object-fit:cover;display:block}
+.navbtn{border:0;background:var(--signal);color:#1a1a1a;font:inherit;font-weight:700;border-radius:8px;padding:8px 14px;cursor:pointer}
+.lg{position:fixed;inset:0;background:rgba(9,63,75,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.lg[hidden]{display:none}
+.lgbox{position:relative;background:#fff;border-radius:14px;padding:24px;width:100%;max-width:400px;max-height:92vh;overflow:auto}
+.lgx{position:absolute;top:8px;right:12px;border:0;background:none;font-size:28px;cursor:pointer;line-height:1}
+.lgs{color:var(--muted);font-size:14px;margin:4px 0 14px}.lgmsg{min-height:20px;margin-top:10px;font-size:14px}
+.prov{display:block;width:100%;border:1px solid #b9c6c3;background:#fff;border-radius:10px;padding:12px;font:inherit;font-weight:600;margin-bottom:8px;cursor:pointer}
+.prov:disabled{opacity:.45;cursor:not-allowed}.prov small{font-weight:400}
+.lgsep{text-align:center;color:var(--muted);font-size:13px;margin:12px 0}
+.linkbtn{border:0;background:none;color:var(--petrol);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 .res{position:absolute;bottom:8px;left:8px;background:var(--signal);color:#241a00;font-weight:700;font-size:12.5px;padding:2px 8px;border-radius:4px}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 12px}
 nav a[hidden]{display:none}
@@ -150,6 +159,7 @@ footer{background:var(--petrol-d);color:#b9d3d9;padding:20px 0;font-size:13.5px}
       <a href="#importar" data-nav="importar">Importar y exportar</a>
       <a href="#por-que" data-nav="por-que">Por qué así</a>
       <a href="#admin" data-nav="admin" id="navadmin" hidden>Panel del vendedor</a>
+      <button type="button" class="navbtn" id="navlogin" data-lgmode="entrar">Entrar</button>
     </nav>
   </div>
 </header>
@@ -205,7 +215,7 @@ let CARS=SEED.map(norm);
 let DB=null,IS_ADMIN=false,CAN_WRITE=false,CONSULTAS=[],DB_IDS=new Set(),NEG={nombre:'Autoplaza',telefono:'',email:''};
 const SB_URL='https://qiakhiakutjnsybrergb.supabase.co',SB_KEY='sb_publishable_Q_zNphEUVkFD5cA4vcy0Vg_i2Epg72a';
 let sb=null,SESSION=null;
-async function enviar(tipo,datos){if(!sb)return false;try{const{error}=await sb.from('consultas').insert({tipo,datos:clean(datos)});return !error}catch(e){return false}}
+async function enviar(tipo,datos){if(!sb)return false;try{const d=clean(datos);const{error}=await sb.from('consultas').insert({tipo,datos:d,nombre:String(d.nombre||'').slice(0,120)||null,telefono:String(d.telefono||'').slice(0,30)||null,email:String(d.correo||d.email||'').slice(0,160)||null});return !error}catch(e){return false}}
 const ev=c=>c.comb==='Eléctrico';
 const litros=c=>ev(c)?'Eléctrico':(c.cc/1000).toFixed(1).replace('.',',')+' L';
 const consTxt=c=>(ev(c)?c.cons.toFixed(1).replace('.',',')+' kWh/100 km':c.cons.toFixed(1).replace('.',',')+' l/100 km');
@@ -409,7 +419,10 @@ function viewImport(){return `<div class="page"><h1>Traer o llevar un coche al e
  <li>Hay un proyecto de orden de Hacienda, en información pública desde el 23/10/2026, que toca los modelos 576, 05 y 568. Mira si ya está aprobado.</li></ul></div>`}
 
 /* ---------- Panel del vendedor ---------- */
-const ADM={tab:'coches',edit:null,del:null,msg:'',quitar:new Set()};
+const ADM={tab:'coches',edit:null,del:null,msg:'',cli:null,q:'',est:''};
+let CLIENTES=[],VENTAS=[];
+const digits=s=>String(s||'').replace(/\D/g,'');
+const ESTADOS=['nuevo','contactado','negociando','cliente','perdido'];
 const FIELDS=[['marca','Marca','t'],['modelo','Modelo','t'],['version','Versión','t'],['anio','Año','n'],['km','Kilómetros','n'],['precio','Precio (€)','n'],['ref','Precio de referencia (€)','n'],
  ['comb','Combustible','s',['Gasolina','Diésel','Híbrido','Eléctrico','GLP']],['dgt','Etiqueta DGT','s',['0','ECO','C','B']],['cambio','Cambio','s',['Manual','Automático']],
  ['cv','Potencia (CV)','n'],['cc','Cilindrada (cc, 0 si eléctrico)','n'],['cil','Cilindros','n'],['par','Par (Nm)','n'],['cons','Consumo mixto WLTP','n'],['co2','CO₂ (g/km)','n'],
@@ -418,17 +431,14 @@ const FIELDS=[['marca','Marca','t'],['modelo','Modelo','t'],['version','Versión
  ['prov','Provincia','t'],['gar','Garantía (meses)','n'],['estado','Estado','s',['disponible','reservado','vendido']],['prop','Propietarios','n'],['itv','ITV hasta (MM/AAAA)','t'],['mant','Mantenimiento','t'],['eq','Equipamiento (separado por comas)','e']];
 function viewAdmin(){
  if(!sb)return `<div class="page"><h1>Panel del vendedor</h1><p>No se pudo conectar con la base de datos. Recarga la página.</p></div>`;
- if(!SESSION)return `<div class="page"><h1>Entrar al panel</h1><p style="color:var(--muted)">Acceso solo para el vendedor.</p>
-  <form id="l-form" novalidate><div class="field"><label for="l-mail">Correo</label><input id="l-mail" type="email" autocomplete="username"></div>
-  <div class="field"><label for="l-pass">Contraseña (mínimo 6 caracteres)</label><input id="l-pass" type="password" autocomplete="current-password"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Entrar</button><button class="btn sec" type="button" data-lalta>Crear cuenta</button></div>
-  <div role="status" style="margin-top:10px;color:var(--bad)">${esc(ADM.msg)}</div></form></div>`;
- if(!IS_ADMIN)return `<div class="page"><h1>Falta un paso</h1><p>Has entrado, pero esta cuenta aún no es de administrador. Pega esta línea una sola vez en el editor SQL de tu proyecto de Supabase y pulsa "Ya lo he hecho".</p>
+ if(!SESSION)return `<div class="page"><h1>Panel del vendedor</h1><p>Entra con tu cuenta para continuar.</p><button class="btn" type="button" data-login>Entrar</button></div>`;
+ if(!IS_ADMIN)return `<div class="page"><h1>Esta cuenta no es de administrador</h1><p>El panel es solo para el vendedor.</p>
+  <details><summary>Soy el propietario y es mi primera vez</summary><p>Pega esta línea una sola vez en el editor SQL de tu proyecto de Supabase y pulsa "Ya lo he hecho".</p>
   <pre style="background:#f1f5f4;padding:12px;border-radius:8px;overflow-x:auto;user-select:all">insert into public.admins (user_id) values ('${esc(SESSION.user.id)}');</pre>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-lrecheck>Ya lo he hecho</button><button class="btn sec" type="button" data-lsalir>Salir</button></div>${ADM.msg?`<p role="status">${esc(ADM.msg)}</p>`:''}</div>`;
- const tabs=[['coches','Coches'],['consultas','Consultas ('+CONSULTAS.length+')'],['negocio','Negocio']].map(([k,t])=>`<button type="button" class="chip" data-atab="${k}" aria-pressed="${ADM.tab===k}">${t}</button>`).join('');
- const body=ADM.tab==='consultas'?adminConsultas():ADM.tab==='negocio'?adminNegocio():adminCoches();
- return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap"><h1 style="font-size:26px">Panel del vendedor</h1><button class="btn sec" type="button" data-lsalir style="margin-left:auto">Salir</button></div><div class="chips" style="margin-bottom:16px">${tabs}</div>${ADM.msg?`<div class="ok" role="status" style="margin:0 0 14px">${esc(ADM.msg)}</div>`:''}${body}`}
+  <button class="btn" type="button" data-lrecheck>Ya lo he hecho</button> ${ADM.msg?`<span role="status">${esc(ADM.msg)}</span>`:''}</details></div>`;
+ const tabs=[['coches','Coches'],['clientes','Clientes ('+CLIENTES.length+')'],['consultas','Consultas ('+CONSULTAS.length+')'],['negocio','Negocio']].map(([k,t])=>`<button type="button" class="chip" data-atab="${k}" aria-pressed="${ADM.tab===k}">${t}</button>`).join('');
+ const body=ADM.tab==='consultas'?adminConsultas():ADM.tab==='clientes'?adminClientes():ADM.tab==='negocio'?adminNegocio():adminCoches();
+ return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap"><h1 style="font-size:26px">Panel del vendedor</h1></div><div class="chips" style="margin-bottom:16px">${tabs}</div>${ADM.msg?`<div class="ok" role="status" style="margin:0 0 14px">${esc(ADM.msg)}</div>`:''}${body}`}
 function fieldHtml(f,c){const[k,l,t,o]=f;let v=c?c[k]:'';if(v==null)v='';if(t==='e')v=(c&&c.eq||[]).join(', ');if(t==='c'&&!v)v='#6b7a86';
  const id='a-'+k;let inp;
  if(t==='s')inp=`<select id="${id}">${o.map(x=>`<option ${String(x)===String(v||(k==='estado'?'disponible':''))?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
@@ -446,14 +456,74 @@ function adminCoches(){
   <td style="white-space:nowrap"><button class="btn sec" type="button" data-aedit="${c.id}">Editar</button> <button class="btn sec" type="button" data-adel="${c.id}">${String(ADM.del)===String(c.id)?'¿Seguro?':'Borrar'}</button></td></tr>`).join('');
  return `${aviso}<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" type="button" data-anew>Añadir coche</button><button class="btn sec" type="button" data-aimport>Cargar los 12 de ejemplo</button></div>
  <div class="tw"><table class="why" style="background:#fff"><thead><tr><th>Coche</th><th>Año</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${filas}</tbody></table></div>`}
+
+/* --- Clientes (CRM) --- */
+function consultasDe(c){const t=digits(c.telefono),m=(c.email||'').toLowerCase();
+ return CONSULTAS.filter(q=>(t&&digits(q.telefono)===t)||(m&&String(q.email||'').toLowerCase()===m))}
+function adminClientes(){
+ if(ADM.cli!==null)return clienteForm();
+ const q=ADM.q.toLowerCase(),qd=digits(ADM.q);
+ const l=CLIENTES.filter(c=>(!ADM.est||c.estado===ADM.est)&&(!q||[c.nombre,c.email,c.interes].some(x=>String(x||'').toLowerCase().includes(q))||(qd&&digits(c.telefono).includes(qd))));
+ const filas=l.map(c=>`<tr><td><b>${esc(c.nombre||'(sin nombre)')}</b><br><small style="color:var(--muted)">${esc(c.interes||'')}</small></td>
+  <td>${esc(c.telefono||'')}<br><small>${esc(c.email||'')}</small></td>
+  <td><select data-cestado="${c.id}" aria-label="Estado de ${esc(c.nombre)}">${ESTADOS.map(s=>`<option ${c.estado===s?'selected':''}>${s}</option>`).join('')}</select></td>
+  <td><small>${esc(c.origen)}</small></td><td><small>${esc(new Date(c.creado).toLocaleDateString('es-ES'))}</small></td>
+  <td style="white-space:nowrap"><button class="btn sec" type="button" data-cedit="${c.id}">Abrir</button></td></tr>`).join('');
+ return `<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:end">
+  <div class="field" style="margin:0;flex:1;min-width:180px"><label for="c-q">Buscar</label><input id="c-q" type="text" value="${esc(ADM.q)}" placeholder="Nombre, teléfono, correo"></div>
+  <div class="field" style="margin:0"><label for="c-est">Estado</label><select id="c-est"><option value="">Todos</option>${ESTADOS.map(s=>`<option ${ADM.est===s?'selected':''}>${s}</option>`).join('')}</select></div>
+  <button class="btn" type="button" data-cnew>Añadir cliente</button><button class="btn sec" type="button" data-ccsv>Exportar CSV</button></div>
+  ${l.length?`<div class="tw"><table class="why" style="background:#fff"><thead><tr><th>Cliente</th><th>Contacto</th><th>Estado</th><th>Origen</th><th>Alta</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`:`<div class="empty">${CLIENTES.length?'Ningún cliente con esos filtros.':'Aún no hay clientes. Se añaden solos cuando alguien se registra, o desde una consulta con "Pasar a clientes".'}</div>`}`}
+function clienteForm(){const c=ADM.cli==='new'?null:CLIENTES.find(x=>String(x.id)===String(ADM.cli));
+ const v=k=>esc(c&&c[k]!=null?c[k]:'');
+ const cons=c?consultasDe(c):[],vts=c?VENTAS.filter(x=>x.cliente_id===c.id):[];
+ return `<form id="c-form" class="panel" novalidate><h2 style="font-size:20px;margin-bottom:12px">${c?esc(c.nombre||'Cliente'):'Añadir cliente'}</h2><div class="agrid">
+  <div class="field"><label for="c-nombre">Nombre</label><input id="c-nombre" type="text" value="${v('nombre')}"></div>
+  <div class="field"><label for="c-tel">Teléfono</label><input id="c-tel" type="tel" value="${v('telefono')}"></div>
+  <div class="field"><label for="c-mail">Correo</label><input id="c-mail" type="email" value="${v('email')}"></div>
+  <div class="field"><label for="c-estado">Estado</label><select id="c-estado">${ESTADOS.map(s=>`<option ${(c?c.estado:'nuevo')===s?'selected':''}>${s}</option>`).join('')}</select></div>
+  <div class="field"><label for="c-interes">Coche de interés</label><input id="c-interes" type="text" value="${v('interes')}"></div></div>
+  <div class="field"><label for="c-notas">Notas</label><textarea id="c-notas" rows="3">${v('notas')}</textarea></div>
+  ${c?`<p style="color:var(--muted);font-size:13.5px">Origen: ${esc(c.origen)} · Consentimiento para contactar: ${c.consentimiento?'sí':'no consta'} · Alta: ${esc(new Date(c.creado).toLocaleString('es-ES'))}</p>`:''}
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Guardar</button><button class="btn sec" type="button" data-ccancel>Volver</button>${c?`<button class="btn sec" type="button" data-cdel="${c.id}">${String(ADM.del)==='c'+c.id?'¿Seguro? Se borran también sus ventas':'Borrar cliente'}</button>`:''}</div></form>
+  ${c?`<div class="panel" style="margin-top:14px"><h3 style="font-size:18px;margin-bottom:8px">Consultas de este cliente (${cons.length})</h3>${cons.length?cons.map(q=>`<div class="srow"><span><b>${esc(q.tipo)}</b> · ${esc(new Date(q.fecha).toLocaleString('es-ES'))}<br><small>${esc(q.coche||[q.marca,q.modelo].filter(Boolean).join(' '))}</small></span></div>`).join(''):'<p style="color:var(--muted)">Ninguna.</p>'}</div>
+  <div class="panel" style="margin-top:14px"><h3 style="font-size:18px;margin-bottom:8px">Ventas (${vts.length})</h3>${vts.map(x=>`<div class="srow"><span><b>${esc(x.coche)}</b> · ${eur(+x.precio)} · ${esc(x.fecha)}<br><small>${esc(x.notas||'')}</small></span><button class="btn sec" type="button" data-vdel="${x.id}">Borrar</button></div>`).join('')}
+   <form id="v-form" novalidate style="margin-top:10px"><div class="agrid">
+    <div class="field"><label for="v-coche">Coche vendido</label><select id="v-coche">${CARS.map(k=>`<option value="${k.id}">${esc(k.marca+' '+k.modelo+' '+k.anio)}</option>`).join('')}<option value="0">Otro (escribe en notas)</option></select></div>
+    <div class="field"><label for="v-precio">Precio de venta (€)</label><input id="v-precio" type="number" step="any"></div>
+    <div class="field"><label for="v-fecha">Fecha</label><input id="v-fecha" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+    <div class="field"><label for="v-notas">Notas</label><input id="v-notas" type="text"></div></div><button class="btn" type="submit">Registrar venta</button></form></div>`:''}`}
+async function clSave(){const g=i=>document.getElementById(i).value.trim();
+ const o={nombre:g('c-nombre'),telefono:g('c-tel')||null,email:g('c-mail')||null,estado:g('c-estado'),interes:g('c-interes')||null,notas:g('c-notas')||null,actualizado:new Date().toISOString()};
+ if(!o.nombre&&!o.telefono&&!o.email){ADM.msg='Escribe al menos un nombre, un teléfono o un correo.';render(true);return}
+ const r=ADM.cli==='new'?await sb.from('clientes').insert({...o,origen:'manual'}):await sb.from('clientes').update(o).eq('id',+ADM.cli);
+ ADM.msg=r.error?(/duplicate|unique/i.test(r.error.message)?'Ya hay un cliente con ese teléfono o correo.':'No se pudo guardar: '+r.error.message):'Cliente guardado.';
+ if(!r.error)ADM.cli=null;await cargarAdmin();render(true)}
+async function ventaSave(){const g=i=>document.getElementById(i).value.trim();const id=+document.getElementById('v-coche').value,c=CARS.find(x=>x.id===id);
+ const precio=+g('v-precio');if(!(precio>=0)||g('v-precio')===''){ADM.msg='Escribe el precio de venta.';render(true);return}
+ const{error}=await sb.from('ventas').insert({cliente_id:+ADM.cli,coche_id:id||null,coche:c?c.marca+' '+c.modelo+' '+c.anio:'Otro vehículo',precio,fecha:g('v-fecha')||undefined,notas:g('v-notas')||null});
+ if(!error&&c&&DB_IDS.has(id))await sb.from('coches').update({estado:'vendido',data:clean({...c,estado:'vendido'})}).eq('id',id);
+ if(!error)await sb.from('clientes').update({estado:'cliente',actualizado:new Date().toISOString()}).eq('id',+ADM.cli);
+ ADM.msg=error?'No se pudo registrar: '+error.message:'Venta registrada. El coche pasa a vendido y el cliente a "cliente".';await cargar();await cargarAdmin();render(true)}
+function csvDescarga(){const e=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const rows=[['Nombre','Teléfono','Correo','Estado','Origen','Interés','Consentimiento','Notas','Alta']].concat(CLIENTES.map(c=>[c.nombre,c.telefono,c.email,c.estado,c.origen,c.interes,c.consentimiento?'sí':'no',c.notas,c.creado]));
+ const b=new Blob(['﻿'+rows.map(r=>r.map(e).join(';')).join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='clientes-autoplaza.csv';document.body.appendChild(a);a.click();a.remove()}
+async function consultaACliente(i){const q=CONSULTAS[i];if(!q)return;
+ const dup=CLIENTES.find(c=>(q.telefono&&digits(c.telefono)===digits(q.telefono))||(q.email&&c.email&&c.email.toLowerCase()===String(q.email).toLowerCase()));
+ if(dup){ADM.msg='Ya existe: '+(dup.nombre||dup.email||dup.telefono)+'.';ADM.tab='clientes';ADM.cli=String(dup.id);render(true);return}
+ const{error}=await sb.from('clientes').insert({nombre:q.nombre||'',telefono:q.telefono||null,email:q.email||null,origen:q.tipo||'consulta',estado:'nuevo',interes:q.coche||null,consentimiento:!!q.consentimiento});
+ ADM.msg=error?'No se pudo crear: '+error.message:'Cliente creado desde la consulta.';await cargarAdmin();render(true)}
 function adminConsultas(){if(!CONSULTAS.length)return `<div class="empty">Aún no hay consultas.</div>`;
- return CONSULTAS.map(q=>`<div class="panel" style="margin-bottom:10px"><b>${esc(q.tipo||'Consulta')}</b> <small style="color:var(--muted)">${esc(new Date(q.fecha||0).toLocaleString('es-ES'))}</small>
-  <dl class="kv" style="margin:10px 0">${Object.entries(q).filter(([k])=>!['tipo','fecha','_id'].includes(k)).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-  <button class="btn sec" type="button" data-acdel="${esc(q._id)}">Borrar</button></div>`).join('')}
+ return CONSULTAS.map((q,i)=>`<div class="panel" style="margin-bottom:10px"><b>${esc(q.tipo||'Consulta')}</b> <small style="color:var(--muted)">${esc(new Date(q.fecha||0).toLocaleString('es-ES'))}</small>${q.consentimiento?' <small>· consentimiento</small>':''}
+  <dl class="kv" style="margin:10px 0">${Object.entries(q).filter(([k])=>!['tipo','fecha','_id','consentimiento'].includes(k)&&q[k]!=null&&q[k]!=='').map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-acli="${i}">Pasar a clientes</button><button class="btn sec" type="button" data-acdel="${esc(q._id)}">Borrar</button></div></div>`).join('')}
 function adminNegocio(){return `<form id="n-form" class="panel" style="max-width:480px" novalidate><h2 style="font-size:20px;margin-bottom:12px">Datos del negocio</h2>
  <div class="field"><label for="n-nombre">Nombre</label><input id="n-nombre" type="text" value="${esc(NEG.nombre||'')}"></div>
  <div class="field"><label for="n-tel">Teléfono de WhatsApp, con prefijo y sin espacios (34600111222)</label><input id="n-tel" type="tel" value="${esc(NEG.telefono||'')}"></div>
- <div class="field"><label for="n-mail">Correo</label><input id="n-mail" type="email" value="${esc(NEG.email||'')}"></div><button class="btn" type="submit">Guardar</button></form>`}
+ <div class="field"><label for="n-mail">Correo</label><input id="n-mail" type="email" value="${esc(NEG.email||'')}"></div>
+ <div class="field"><label for="n-razon">Razón social o nombre completo (para el aviso de privacidad)</label><input id="n-razon" type="text" value="${esc(NEG.razon||'')}"></div>
+ <div class="field"><label for="n-nif">NIF o CIF</label><input id="n-nif" type="text" value="${esc(NEG.nif||'')}"></div>
+ <div class="field"><label for="n-dir">Dirección</label><input id="n-dir" type="text" value="${esc(NEG.direccion||'')}"></div><button class="btn" type="submit">Guardar</button></form>`}
 /* Reduce una foto a 1280 px y la convierte en JPG para que pese poco. */
 function reducir(file){return new Promise((ok,ko)=>{const img=new Image(),u=URL.createObjectURL(file);
  img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
@@ -477,49 +547,115 @@ async function adminSave(){
  }catch(e){ADM.msg='No se pudo guardar: '+(e&&e.message||'error')+'.'}
  render(true)}
 async function negSave(){const g=i=>document.getElementById(i).value.trim();
- const{error}=await sb.from('config').upsert({clave:'negocio',valor:{nombre:g('n-nombre'),telefono:g('n-tel').replace(/\D/g,''),email:g('n-mail')}});
+ const{error}=await sb.from('config').upsert({clave:'negocio',valor:{nombre:g('n-nombre'),telefono:g('n-tel').replace(/\D/g,''),email:g('n-mail'),razon:g('n-razon'),nif:g('n-nif'),direccion:g('n-dir')}});
  ADM.msg=error?'No se pudo guardar: '+error.message:'Datos del negocio guardados.';if(!error)await cargar();render(true)}
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-atab],[data-aedit],[data-anew],[data-adel],[data-aimport],[data-acancel],[data-acdel],[data-lalta],[data-lsalir],[data-lrecheck]');if(!t||!sb)return;const d=t.dataset;
- if(d.atab){ADM.tab=d.atab;ADM.edit=null;ADM.msg='';render(true)}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-atab],[data-aedit],[data-anew],[data-adel],[data-aimport],[data-acancel],[data-acdel],[data-acli],[data-lrecheck],[data-cnew],[data-cedit],[data-ccancel],[data-cdel],[data-ccsv],[data-vdel]');if(!t||!sb)return;const d=t.dataset;
+ if(d.atab){ADM.tab=d.atab;ADM.edit=null;ADM.cli=null;ADM.msg='';render(true)}
  else if(d.anew!==undefined){ADM.edit='new';ADM.msg='';render(true)}
  else if(d.aedit){ADM.edit=d.aedit;ADM.msg='';render(true)}
  else if(d.acancel!==undefined){ADM.edit=null;render(true)}
  else if(d.adel){if(String(ADM.del)===d.adel){ADM.del=null;const{error}=await sb.from('coches').delete().eq('id',+d.adel);ADM.msg=error?'No se pudo borrar: '+error.message:'Coche borrado.';await cargar()}else ADM.del=d.adel;render(true)}
  else if(d.aimport!==undefined){const filas=SEED.filter(s=>!DB_IDS.has(s.id)).map(s=>({id:s.id,estado:'disponible',data:clean(norm({...s,estado:'disponible'}))}));
   const{error}=filas.length?await sb.from('coches').upsert(filas):{};ADM.msg=error?'No se pudo cargar: '+error.message:filas.length+' coches de ejemplo cargados.';await cargar();render(true)}
- else if(d.acdel){await sb.from('consultas').delete().eq('id',+d.acdel);await cargarConsultas();ADM.msg='Consulta borrada.';render(true)}
- else if(d.lalta!==undefined){const m=document.getElementById('l-mail').value.trim(),p=document.getElementById('l-pass').value;
-  if(!m||p.length<6){ADM.msg='Escribe un correo y una contraseña de al menos 6 caracteres.';render(true);return}
-  const{error}=await sb.auth.signUp({email:m,password:p});ADM.msg=error?error.message:'Cuenta creada. Revisa tu correo, confirma el enlace y vuelve aquí a entrar.';render(true)}
- else if(d.lsalir!==undefined){await sb.auth.signOut();SESSION=null;IS_ADMIN=false;CONSULTAS=[];document.getElementById('navadmin').hidden=true;ADM.msg='';render(true)}
+ else if(d.acdel){await sb.from('consultas').delete().eq('id',+d.acdel);await cargarAdmin();ADM.msg='Consulta borrada.';render(true)}
+ else if(d.acli!==undefined){await consultaACliente(+d.acli)}
+ else if(d.cnew!==undefined){ADM.cli='new';ADM.msg='';render(true)}
+ else if(d.cedit){ADM.cli=d.cedit;ADM.msg='';render(true)}
+ else if(d.ccancel!==undefined){ADM.cli=null;render(true)}
+ else if(d.cdel){if(String(ADM.del)==='c'+d.cdel){ADM.del=null;const{error}=await sb.from('clientes').delete().eq('id',+d.cdel);ADM.msg=error?'No se pudo borrar: '+error.message:'Cliente borrado.';if(!error)ADM.cli=null;await cargarAdmin()}else ADM.del='c'+d.cdel;render(true)}
+ else if(d.ccsv!==undefined){csvDescarga()}
+ else if(d.vdel){await sb.from('ventas').delete().eq('id',+d.vdel);ADM.msg='Venta borrada.';await cargarAdmin();render(true)}
  else if(d.lrecheck!==undefined){await refreshAuth();ADM.msg=IS_ADMIN?'':'Todavía no figura como administrador. Comprueba que ejecutaste la línea SQL.';render(true)}});
 document.addEventListener('submit',async e=>{const id=e.target.id;
  if(id==='a-form'){e.preventDefault();adminSave()}
  else if(id==='n-form'){e.preventDefault();negSave()}
- else if(id==='l-form'){e.preventDefault();const m=document.getElementById('l-mail').value.trim(),p=document.getElementById('l-pass').value;
-  const{error}=await sb.auth.signInWithPassword({email:m,password:p});ADM.msg=error?'No se pudo entrar: '+error.message:'';if(!error)await refreshAuth();render(true)}});
-document.addEventListener('change',async e=>{const s=e.target.closest('[data-aestado]');if(!s||!sb)return;const id=+s.dataset.aestado,c=CARS.find(x=>x.id===id);if(!c)return;
- const{error}=await sb.from('coches').update({estado:s.value,data:clean({...c,estado:s.value})}).eq('id',id);ADM.msg=error?'No se pudo cambiar el estado: '+error.message:'Estado actualizado.';await cargar();render(true)});
+ else if(id==='c-form'){e.preventDefault();clSave()}
+ else if(id==='v-form'){e.preventDefault();ventaSave()}});
+document.addEventListener('change',async e=>{const s=e.target;
+ if(s.closest&&s.closest('[data-aestado]')){const id=+s.dataset.aestado,c=CARS.find(x=>x.id===id);if(!c||!sb)return;
+  const{error}=await sb.from('coches').update({estado:s.value,data:clean({...c,estado:s.value})}).eq('id',id);ADM.msg=error?'No se pudo cambiar el estado: '+error.message:'Estado actualizado.';await cargar();render(true)}
+ else if(s.dataset&&s.dataset.cestado){const{error}=await sb.from('clientes').update({estado:s.value,actualizado:new Date().toISOString()}).eq('id',+s.dataset.cestado);ADM.msg=error?'No se pudo cambiar: '+error.message:'Estado actualizado.';await cargarAdmin();render(true)}
+ else if(s.id==='c-est'){ADM.est=s.value;render(true)}});
+document.addEventListener('input',e=>{if(e.target.id==='c-q'){ADM.q=e.target.value;const p=e.target.selectionStart;render(true);const n=document.getElementById('c-q');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}});
+
+/* ---------- Entrar (panel que salta al instante) ---------- */
+const LG={tab:'correo',pass:false,paso:0,msg:'',tel:''};
+const PROV={google:false,facebook:false,apple:false,phone:false};
+async function cargarProveedores(){try{const r=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}});const d=await r.json(),x=d.external||{};PROV.google=!!x.google;PROV.facebook=!!x.facebook;PROV.apple=!!x.apple;PROV.phone=!!x.phone}catch(e){}}
+function lgHtml(){
+ const pb=(k,t)=>`<button type="button" class="prov ${k}" data-prov="${k}" ${PROV[k]?'':'disabled'}>${t}${PROV[k]?'':' <small>(sin activar)</small>'}</button>`;
+ const cuerpo=LG.tab==='correo'
+  ?`<div class="field"><label for="lg-mail">Correo</label><input id="lg-mail" type="email" autocomplete="username" inputmode="email"></div>
+    ${LG.pass?`<div class="field"><label for="lg-pass">Contraseña (mínimo 6 caracteres)</label><input id="lg-pass" type="password" autocomplete="current-password"></div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-lgin>Entrar</button><button class="btn sec" type="button" data-lgalta>Crear cuenta</button></div>
+     <p><button type="button" class="linkbtn" data-lgpass>Prefiero un enlace por correo</button></p>`
+     :`<button class="btn block" type="button" data-lgmagic>Enviarme un enlace de acceso</button><p><button type="button" class="linkbtn" data-lgpass>Prefiero usar contraseña</button></p>`}`
+  :(PROV.phone
+   ?(LG.paso===0?`<div class="field"><label for="lg-tel">Teléfono con prefijo</label><input id="lg-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="+34600111222" value="${esc(LG.tel)}"></div><button class="btn block" type="button" data-lgsms>Enviarme un código por SMS</button>`
+    :`<div class="field"><label for="lg-cod">Código recibido en ${esc(LG.tel)}</label><input id="lg-cod" type="text" inputmode="numeric" autocomplete="one-time-code"></div><button class="btn block" type="button" data-lgverify>Verificar código</button>`)
+   :`<p style="color:var(--muted)">El acceso con teléfono aún no está activado.</p>`);
+ return `<h2 id="lgtit" style="font-size:22px">Entrar en Autoplaza</h2><p class="lgs">Guarda tus favoritos y consulta tus coches. El vendedor entra por aquí.</p>
+ ${pb('google','Continuar con Google')}${pb('facebook','Continuar con Facebook')}${pb('apple','Continuar con Apple')}
+ <div class="lgsep"><span>o con</span></div>
+ <div class="chips" style="margin-bottom:12px"><button type="button" class="chip" data-lgtab="correo" aria-pressed="${LG.tab==='correo'}">Correo</button><button type="button" class="chip" data-lgtab="telefono" aria-pressed="${LG.tab==='telefono'}">Teléfono</button></div>
+ ${cuerpo}<div role="status" class="lgmsg">${esc(LG.msg)}</div>
+ <p class="lgs" style="margin-top:12px">Al entrar aceptas la <a href="#privacidad" data-lgclose>política de privacidad</a>.</p>`}
+function lgRender(){const b=document.getElementById('lgbody');if(b)b.innerHTML=lgHtml()}
+function abrirLogin(){LG.msg='';LG.paso=0;document.getElementById('lg').hidden=false;lgRender();setTimeout(()=>{const f=document.querySelector('#lg input,#lg button:not([disabled])');if(f)f.focus()},30)}
+function cerrarLogin(){document.getElementById('lg').hidden=true}
+function updNav(){const b=document.getElementById('navlogin');if(!b)return;b.textContent=SESSION?'Salir':'Entrar';b.dataset.lgmode=SESSION?'salir':'entrar'}
+async function asegurarCliente(){try{if(!SESSION||IS_ADMIN)return;const u=SESSION.user,m=u.user_metadata||{};
+ const r=await sb.from('clientes').select('id').eq('user_id',u.id).maybeSingle();if(r.data)return;
+ await sb.from('clientes').insert({user_id:u.id,nombre:m.full_name||m.name||'',email:u.email||null,telefono:u.phone||null,origen:'login',estado:'nuevo'})}catch(e){}}
+async function afterAuth(){await refreshAuth();updNav();
+ if(SESSION){await asegurarCliente();cerrarLogin();const v=sessionStorage.getItem('autoplaza-volver');if(v){sessionStorage.removeItem('autoplaza-volver');location.hash=v}}
+ if(IS_ADMIN)await cargarAdmin();render(true)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const l=document.getElementById('lg');if(l&&!l.hidden)cerrarLogin()}});
+document.addEventListener('click',async e=>{
+ const lg=e.target.closest('[data-login],[data-lgclose],[data-prov],[data-lgtab],[data-lgmagic],[data-lgpass],[data-lgin],[data-lgalta],[data-lgsms],[data-lgverify],[data-lgmode]');
+ if(!lg&&e.target.id==='lg'){cerrarLogin();return}
+ if(!lg||!sb)return;const d=lg.dataset,g=i=>(document.getElementById(i)||{}).value||'';
+ if(d.lgmode==='salir'){await sb.auth.signOut();SESSION=null;IS_ADMIN=false;CONSULTAS=[];CLIENTES=[];VENTAS=[];document.getElementById('navadmin').hidden=true;updNav();if(location.hash==='#admin')location.hash='#coches';render(true);return}
+ if(d.login!==undefined||d.lgmode==='entrar'){abrirLogin();return}
+ if(d.lgclose!==undefined){cerrarLogin();return}
+ if(d.prov){sessionStorage.setItem('autoplaza-volver',location.hash||'#coches');
+  const{error}=await sb.auth.signInWithOAuth({provider:d.prov,options:{redirectTo:location.origin+location.pathname}});if(error){LG.msg=error.message;lgRender()}return}
+ if(d.lgtab){LG.tab=d.lgtab;LG.msg='';lgRender();return}
+ if(d.lgpass!==undefined){LG.pass=!LG.pass;LG.msg='';lgRender();return}
+ if(d.lgmagic!==undefined){const m=g('lg-mail').trim();if(!/.+@.+\..+/.test(m)){LG.msg='Escribe un correo válido.';lgRender();return}
+  sessionStorage.setItem('autoplaza-volver',location.hash||'#coches');
+  const{error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+  LG.msg=error?error.message:'Listo. Abre el enlace que te hemos enviado a '+m+'.';lgRender();return}
+ if(d.lgin!==undefined||d.lgalta!==undefined){const m=g('lg-mail').trim(),p=g('lg-pass');
+  if(!/.+@.+\..+/.test(m)||p.length<6){LG.msg='Escribe un correo válido y una contraseña de al menos 6 caracteres.';lgRender();return}
+  if(d.lgin!==undefined){const{error}=await sb.auth.signInWithPassword({email:m,password:p});LG.msg=error?'No se pudo entrar: '+error.message:'';if(error)lgRender()}
+  else{const{error}=await sb.auth.signUp({email:m,password:p,options:{emailRedirectTo:location.origin+location.pathname}});LG.msg=error?error.message:'Cuenta creada. Confirma el enlace que te hemos enviado y vuelve a entrar.';lgRender()}return}
+ if(d.lgsms!==undefined){const tel=g('lg-tel').replace(/\s/g,'');if(!/^\+\d{8,15}$/.test(tel)){LG.msg='Escribe el teléfono con prefijo, por ejemplo +34600111222.';lgRender();return}
+  LG.tel=tel;const{error}=await sb.auth.signInWithOtp({phone:tel});if(error){LG.msg=error.message}else{LG.paso=1;LG.msg='Te hemos enviado un SMS.'}lgRender();return}
+ if(d.lgverify!==undefined){const{error}=await sb.auth.verifyOtp({phone:LG.tel,token:g('lg-cod').trim(),type:'sms'});if(error){LG.msg='Código incorrecto: '+error.message;lgRender()}return}});
 
 /* ---------- Base de datos (Supabase) ---------- */
 function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&app.contains(a))return;render(true)}
 function applyNeg(){const b=document.getElementById('bname');if(b)b.textContent=NEG.nombre||'Autoplaza';
  const f=document.getElementById('fneg');if(f)f.textContent=(NEG.nombre||'Autoplaza')+(NEG.telefono?' · WhatsApp +'+NEG.telefono:'')+(NEG.email?' · '+NEG.email:'')}
-async function cargarConsultas(){const{data}=await sb.from('consultas').select('id,tipo,datos,creada').order('creada',{ascending:false}).limit(200);
- CONSULTAS=(data||[]).map(r=>({...r.datos,tipo:r.tipo,fecha:r.creada,_id:r.id}))}
+async function cargarAdmin(){if(!IS_ADMIN)return;
+ const[c,cl,v]=await Promise.all([sb.from('consultas').select('*').order('creada',{ascending:false}).limit(300),sb.from('clientes').select('*').order('creado',{ascending:false}).limit(2000),sb.from('ventas').select('*').order('fecha',{ascending:false}).limit(2000)]);
+ CONSULTAS=(c.data||[]).map(r=>({...r.datos,tipo:r.tipo,fecha:r.creada,nombre:r.nombre||(r.datos&&r.datos.nombre),telefono:r.telefono||(r.datos&&r.datos.telefono),email:r.email||(r.datos&&(r.datos.correo||r.datos.email)),consentimiento:r.consentimiento,_id:r.id}));
+ CLIENTES=cl.data||[];VENTAS=v.data||[]}
 async function cargar(){
  const{data,error}=await sb.from('coches').select('id,estado,data').order('id');
  if(!error&&data){DB_IDS=new Set(data.map(r=>r.id));CARS=data.length?data.map(r=>norm({...r.data,id:r.id,estado:r.estado})):SEED.map(norm)}
  const cf=await sb.from('config').select('valor').eq('clave','negocio').maybeSingle();if(cf.data&&cf.data.valor){NEG={...NEG,...cf.data.valor};applyNeg()}
- if(IS_ADMIN)await cargarConsultas();
  const db=document.getElementById('demobar');if(db)db.hidden=DB_IDS.size>0;
  softRender()}
 async function refreshAuth(){const{data}=await sb.auth.getSession();SESSION=data.session;IS_ADMIN=false;
  if(SESSION){const r=await sb.from('admins').select('user_id').maybeSingle();IS_ADMIN=!!(r.data)}
- document.getElementById('navadmin').hidden=!IS_ADMIN;if(IS_ADMIN)await cargarConsultas()}
+ document.getElementById('navadmin').hidden=!IS_ADMIN}
 async function initDb(){
- try{if(!window.supabase)return;sb=window.supabase.createClient(SB_URL,SB_KEY);DB=sb;
-  await refreshAuth();await cargar();setInterval(()=>{if(!document.hidden)cargar()},60000)}catch(e){}}
+ try{if(!window.supabase)return;sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true}});DB=sb;
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED')setTimeout(afterAuth,0)});
+  await Promise.all([refreshAuth(),cargarProveedores()]);updNav();if(IS_ADMIN)await cargarAdmin();await cargar();
+  setInterval(()=>{if(!document.hidden)cargar()},60000)}catch(e){}}
 
 /* ---------- Router ---------- */
 const app=document.getElementById('app');
@@ -568,5 +704,6 @@ window.addEventListener('hashchange',()=>render());
 render();
 initDb();
 </script>
+<div id="lg" class="lg" role="dialog" aria-modal="true" aria-labelledby="lgtit" hidden><div class="lgbox"><button type="button" class="lgx" data-lgclose aria-label="Cerrar">×</button><div id="lgbody"></div></div></div>
 </body>
 </html>
