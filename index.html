@@ -447,8 +447,14 @@ function fieldHtml(f,c){const[k,l,t,o]=f;let v=c?c[k]:'';if(v==null)v='';if(t===
 function adminCoches(){
  if(ADM.edit!==null){const c=ADM.edit==='new'?null:CARS.find(x=>String(x.id)===String(ADM.edit));
   const fotos=(c&&c.fotos||[]).map(u=>`<label style="display:inline-block;margin:0 8px 8px 0;font-size:13px"><img src="${esc(u)}" alt="" style="display:block;width:96px;height:64px;object-fit:cover;border-radius:6px"><input type="checkbox" data-aquitar value="${esc(u)}"> Quitar</label>`).join('');
-  return `<form id="a-form" class="panel" novalidate><h2 style="font-size:20px;margin-bottom:12px">${c?'Editar '+esc(c.marca+' '+c.modelo):'Añadir coche'}</h2><div class="agrid">${FIELDS.map(f=>fieldHtml(f,c)).join('')}</div>
-   <div class="field"><label for="a-fotos">Fotos (JPG, PNG o WebP; se reducen solas)</label><input id="a-fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>${fotos?`<div style="margin-bottom:8px">${fotos}</div>`:''}
+  return `<form id="a-form" class="panel" novalidate><h2 style="font-size:20px;margin-bottom:12px">${c?'Editar '+esc(c.marca+' '+c.modelo):'Añadir coche'}</h2>
+   <div class="panel" style="background:#eef6f7;margin-bottom:14px"><b>Rellenar desde los documentos</b>
+    <p style="margin:4px 0 10px;font-size:13.5px;color:var(--muted)">Sube una foto de la ficha técnica y otra de la última ITV. Se leen en tu navegador y no se envían a ningún sitio. Después revisa los campos antes de guardar.</p>
+    <div class="agrid"><div class="field"><label for="a-doc-ficha">Foto de la ficha técnica</label><input id="a-doc-ficha" type="file" accept="image/*"></div>
+    <div class="field"><label for="a-doc-itv">Foto de la última ITV</label><input id="a-doc-itv" type="file" accept="image/*"></div></div>
+    <button class="btn" type="button" id="ocr-btn" data-leerdoc>Leer documentos y rellenar</button> <span id="ocr-est" role="status" style="font-size:14px"></span></div>
+   <div class="agrid">${FIELDS.map(f=>fieldHtml(f,c)).join('')}</div>
+   <div class="field"><label for="a-fotos">Fotos del coche (puedes elegir varias; se reducen solas)</label><input id="a-fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div><div id="a-prev"></div>${fotos?`<div style="margin-bottom:8px">${fotos}</div>`:''}
    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" type="submit">Guardar</button><button class="btn sec" type="button" data-acancel>Cancelar</button></div></form>`}
  const aviso=DB_IDS.size===0?`<div class="panel" style="margin-bottom:14px;background:#fff4d6">Estás viendo coches de ejemplo. Al guardar el primer coche tuyo, los de ejemplo desaparecen. Si quieres editarlos, pulsa "Cargar los 12 de ejemplo".</div>`:'';
  const filas=CARS.map(c=>`<tr><td><b>${esc(c.marca)} ${esc(c.modelo)}</b><br><small style="color:var(--muted)">${esc(c.version)}</small></td><td>${esc(c.anio)}</td><td>${eur(+c.precio||0)}</td>
@@ -656,6 +662,72 @@ async function initDb(){
   sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED')setTimeout(afterAuth,0)});
   await Promise.all([refreshAuth(),cargarProveedores()]);updNav();if(IS_ADMIN)await cargarAdmin();await cargar();
   setInterval(()=>{if(!document.hidden)cargar()},60000)}catch(e){}}
+
+/* ---------- Lector de ficha técnica e ITV (OCR en el navegador, nada sale del equipo) ---------- */
+const OCR={w:null,busy:false};
+const KW2CV=1.35962;
+function ocrNorm(t){return String(t||'').toUpperCase().replace(/[‘’´`]/g,"'").replace(/[ \t]+/g,' ')}
+function cargarScript(src){return new Promise((ok,ko)=>{if(window.Tesseract)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el lector'));document.head.appendChild(s)})}
+async function ocrWorker(est){
+ if(OCR.w)return OCR.w;await cargarScript('ocr/tesseract.min.js');
+ const base=location.href.split('#')[0].replace(/[^/]*$/,'');
+ OCR.w=await Tesseract.createWorker('spa',1,{workerPath:base+'ocr/worker.min.js',corePath:base+'ocr/core/',langPath:base+'ocr/lang/',gzip:true,logger:m=>{if(est&&m.status)est(m.status==='recognizing text'?'Leyendo… '+Math.round(m.progress*100)+' %':'Preparando el lector…')}});
+ return OCR.w}
+/* Reduce y pasa a gris con más contraste: las fotos de móvil leen mucho mejor así. */
+function prepararImagen(file){return new Promise((ok,ko)=>{const img=new Image(),u=URL.createObjectURL(file);
+ img.onload=()=>{const k=Math.min(1,2200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.35)';x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(new Error('imagen')),'image/png')};
+ img.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('No se pudo abrir la imagen'))};img.src=u})}
+async function leerTexto(file,est){const w=await ocrWorker(est);const img=await prepararImagen(file);const r=await w.recognize(img);return r.data.text||''}
+const fechaOk=(d,m,a)=>{d=+d;m=+m;a=+a;return d>=1&&d<=31&&m>=1&&m<=12&&a>=1980&&a<=2100};
+function combDe(s){s=String(s||'');if(/EL[EÉ]CT|ELEC/.test(s)&&!/H[IÍ]BR|GAS|DIE|DIÉ/.test(s))return'Eléctrico';if(/H[IÍ]BR|HEV|PHEV/.test(s))return'Híbrido';if(/GASOLEO|GAS[ÓO]LEO|DIESEL|DI[ÉE]SEL|\bD\b/.test(s))return'Diésel';if(/GASOLINA|\bG\b|\bP\b/.test(s))return'Gasolina';if(/GLP|GNC|BUTANO|PROPANO/.test(s))return'GLP';return''}
+/* Ficha técnica (tarjeta ITV): los campos van con su código normalizado (B, D.1, D.3, P.1…). */
+function parseFicha(raw){const t=ocrNorm(raw),o={};
+ const num=(re,min,max)=>{const m=t.match(re);if(!m)return null;const v=parseFloat(String(m[1]).replace(',','.'));return v>=min&&v<=max?v:null};
+ const mt=t.match(/\b(\d{4})\s?-?\s?([BCDFGHJKLMNPRSTVWXYZ]{3})\b/);if(mt)o.matricula=mt[1]+' '+mt[2];
+ let m=t.match(/\(?\bB\)?\.?\s*(?:FECHA[^0-9]{0,40})?(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})/)||t.match(/MATRICULACI[ÓO]N[^0-9]{0,40}(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})/);
+ if(m&&fechaOk(m[1],m[2],m[3]))o.anio=+m[3];
+ m=t.match(/D\.?\s?1\)?\s*[:.]?\s*([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\- ]{1,22})/);if(m)o.marca=m[1].trim().split(/\s{2,}|\n/)[0].replace(/\s+(D|E|F)\b.*$/,'').trim();
+ m=t.match(/D\.?\s?3\)?\s*[:.]?\s*([A-Z0-9][A-Z0-9\-\. ]{1,30})/);if(m)o.modelo=m[1].trim().split(/\n/)[0].replace(/\s+(E|F\.?1?)\b.*$/,'').trim();
+ const cc=num(/P\.?\s?1\)?\D{0,8}(\d{3,4})\b/,500,8500);if(cc)o.cc=cc;
+ const kw=num(/P\.?\s?2\)?\D{0,8}(\d{2,3}(?:[.,]\d{1,2})?)/,5,800);if(kw){o.kw=kw;o.cv=Math.round(kw*KW2CV)}
+ m=t.match(/P\.?\s?3\)?\s*[:.]?\s*([A-ZÁÉÍÓÚ ]{1,24})/);if(m){const c=combDe(m[1]);if(c)o.comb=c}
+ if(!o.comb){const c=combDe((t.match(/COMBUSTIBLE[^A-Z]{0,5}([A-ZÁÉÍÓÚ ]{3,20})/)||[])[1]);if(c)o.comb=c}
+ const co2=num(/V\.?\s?7\)?\D{0,8}(\d{2,3})\b/,0,500);if(co2!=null)o.co2=co2;
+ const pl=num(/S\.?\s?1\)?\D{0,8}(\d{1,2})\b/,1,9);if(pl)o.plazas=pl;
+ if(o.comb==='Eléctrico'&&!o.cc)o.cc=0;
+ return o}
+/* ITV: kilómetros del odómetro y fecha hasta la que vale. */
+function parseItv(raw){const t=ocrNorm(raw),o={};
+ let m=t.match(/(?:KIL[ÓO]METR\w*|OD[ÓO]METRO|LECTURA|KMS?)\D{0,25}?(\d{1,3}(?:[.\s]\d{3})+|\d{3,7})\b/);
+ if(m){const km=parseInt(m[1].replace(/[.\s]/g,''),10);if(km>=0&&km<=1500000)o.km=km}
+ const fechas=[...t.matchAll(/(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})/g)].filter(x=>fechaOk(x[1],x[2],x[3])).map(x=>({d:+x[1],m:+x[2],a:+x[3]}));
+ m=t.match(/(?:PR[ÓO]XIMA|V[ÁA]LID\w*|CADUC\w*|VENCIMIENTO|HASTA)[^0-9]{0,45}(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})/);
+ if(m&&fechaOk(m[1],m[2],m[3]))o.itv=m[2]+'/'+m[3];
+ else if(fechas.length>1){const f=fechas.reduce((a,b)=>(b.a*400+b.m*32+b.d>a.a*400+a.m*32+a.d?b:a));o.itv=String(f.m).padStart(2,'0')+'/'+f.a}
+ if(/DESFAVORABLE|NEGATIVA/.test(t))o.desfavorable=true;
+ return o}
+function ponerCampo(id,v){const el=document.getElementById('a-'+id);if(!el||v==null||v==='')return false;
+ if(el.tagName==='SELECT'){const op=[...el.options].find(x=>x.value===String(v)||x.text===String(v));if(!op)return false;el.value=op.value}else el.value=v;
+ el.style.outline='2px solid #f2a900';return true}
+async function leerDocumentos(){if(OCR.busy)return;
+ const est=document.getElementById('ocr-est'),f1=(document.getElementById('a-doc-ficha').files||[])[0],f2=(document.getElementById('a-doc-itv').files||[])[0];
+ const say=t=>{if(est)est.textContent=t};
+ if(!f1&&!f2){say('Elige la foto de la ficha técnica, la de la ITV o las dos.');return}
+ OCR.busy=true;const btn=document.getElementById('ocr-btn');if(btn)btn.disabled=true;const hechos=[];
+ try{
+  if(f1){say('Leyendo la ficha técnica…');const o=parseFicha(await leerTexto(f1,say));
+   [['marca',o.marca],['modelo',o.modelo],['anio',o.anio],['cc',o.cc],['cv',o.cv],['comb',o.comb],['co2',o.co2],['plazas',o.plazas]].forEach(([k,v])=>{if(ponerCampo(k,v))hechos.push(k)});
+   if(o.matricula)say('Matrícula detectada: '+o.matricula+' (no se publica).')}
+  if(f2){say('Leyendo la ITV…');const o=parseItv(await leerTexto(f2,say));
+   [['km',o.km],['itv',o.itv]].forEach(([k,v])=>{if(ponerCampo(k,v))hechos.push(k)});
+   if(o.desfavorable)say('Atención: la ITV parece desfavorable. Revísala.')}
+  say(hechos.length?'Listo: rellené '+hechos.length+' campos (marcados en ámbar). Revísalos antes de guardar.':'No pude leer datos claros. Prueba con una foto más recta, con buena luz y sin reflejos.')
+ }catch(e){say('No se pudo leer: '+(e&&e.message||'error')+'.')}
+ OCR.busy=false;if(btn)btn.disabled=false}
+document.addEventListener('click',e=>{if(e.target.closest('[data-leerdoc]'))leerDocumentos()});
+document.addEventListener('change',e=>{const i=e.target;if(i&&i.id==='a-fotos'){const p=document.getElementById('a-prev');if(!p)return;
+ p.innerHTML=[...i.files].map(f=>{const u=URL.createObjectURL(f);return '<img src="'+u+'" alt="" style="width:96px;height:64px;object-fit:cover;border-radius:6px;margin:0 8px 8px 0" onload="URL.revokeObjectURL(this.src)">'}).join('')+(i.files.length?'<div style="font-size:13px;color:var(--muted)">'+i.files.length+' foto(s) listas para subir al guardar.</div>':'')}});
 
 /* ---------- Router ---------- */
 const app=document.getElementById('app');
