@@ -636,7 +636,7 @@ function errAuth(e){const t=String(e&&e.message||'');if((e&&e.status===429)||/ra
 function guardarClave(m,p){try{if(window.PasswordCredential&&m)navigator.credentials.store(new PasswordCredential({id:m,password:p,name:m}))}catch(e){}}
 function lgHtml(){
  if(LG.nueva)return `<h2 id="lgtit" style="font-size:22px">Elige tu contraseña</h2><form id="lg-form" autocomplete="on"><div class="field"><label for="lg-user">Correo</label><input id="lg-user" name="email" type="email" autocomplete="username" readonly value="${esc((SESSION&&SESSION.user.email)||'')}"></div><div class="field"><label for="lg-new">Contraseña nueva (mínimo 6 caracteres)</label><input id="lg-new" name="password" type="password" autocomplete="new-password"></div><button class="btn block" type="submit" data-lgnueva>Guardar contraseña</button></form><div role="status" class="lgmsg">${esc(LG.msg)}</div>`;
- const pb=(k,t)=>`<button type="button" class="prov ${k}" data-prov="${k}" ${PROV[k]?'':'disabled'}>${t}${PROV[k]?'':' <small>(sin activar)</small>'}</button>`;
+ const pb=(k,t)=>PROV[k]?`<button type="button" class="prov ${k}" data-prov="${k}">${t}</button>`:'';
  const cuerpo=LG.tab==='correo'
   ?`<form id="lg-form" autocomplete="on"><div class="field"><label for="lg-mail">Correo</label><input id="lg-mail" name="email" type="email" autocomplete="username" inputmode="email"></div>
     ${LG.pass?`<div class="field"><label for="lg-pass">Contraseña (mínimo 6 caracteres)</label><input id="lg-pass" name="password" type="password" autocomplete="current-password"></div>
@@ -649,7 +649,7 @@ function lgHtml(){
    :`<p style="color:var(--muted)">El acceso con teléfono aún no está activado.</p>`);
  return `<h2 id="lgtit" style="font-size:22px">Entrar en Vicam-GO</h2><p class="lgs">Guarda tus favoritos y consulta tus coches. El vendedor entra por aquí.</p>
  ${pb('google','Continuar con Google')}${pb('facebook','Continuar con Facebook')}${pb('apple','Continuar con Apple')}
- <div class="lgsep"><span>o con</span></div>
+ ${(PROV.google||PROV.facebook||PROV.apple)?'<div class="lgsep"><span>o con</span></div>':''}
  <div class="chips" style="margin-bottom:12px"><button type="button" class="chip" data-lgtab="correo" aria-pressed="${LG.tab==='correo'}">Correo</button><button type="button" class="chip" data-lgtab="telefono" aria-pressed="${LG.tab==='telefono'}">Teléfono</button></div>
  ${cuerpo}<div role="status" class="lgmsg">${esc(LG.msg)}</div>
  <p class="lgs" style="margin-top:12px">Al entrar aceptas la <a href="#privacidad" data-lgclose>política de privacidad</a>.</p>`}
