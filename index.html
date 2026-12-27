@@ -216,7 +216,7 @@ let sb=null,SESSION=null;
 async function enviar(tipo,datos){if(!sb)return false;if(((document.getElementById("x-web")||{}).value||(document.getElementById("s-web")||{}).value))return true;try{const d=clean(datos);const{error}=await sb.from('consultas').insert({tipo,datos:d,nombre:String(d.nombre||'').slice(0,120)||null,telefono:String(d.telefono||'').slice(0,30)||null,email:String(d.correo||d.email||'').slice(0,160)||null});return !error}catch(e){return false}}
 const ev=c=>c.comb==='Eléctrico';
 const litros=c=>ev(c)?'Eléctrico':(c.cc/1000).toFixed(1).replace('.',',')+' L';
-const consTxt=c=>(ev(c)?c.cons.toFixed(1).replace('.',',')+' kWh/100 km':c.cons.toFixed(1).replace('.',',')+' l/100 km');
+const consTxt=c=>!(+c.cons>0)?'—':(ev(c)?c.cons.toFixed(1).replace('.',',')+' kWh/100 km':c.cons.toFixed(1).replace('.',',')+' l/100 km');
 const DGT={'0':['cero','0'],'ECO':['eco','ECO'],'C':['c','C'],'B':['b','B']};
 const KEYS={fav:'autoplaza-fav',sell:'autoplaza-venta'};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -288,6 +288,7 @@ function viewList(onlyFav){
  ${cnt?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty"><b>${onlyFav?'Aún no has guardado ningún coche.':'Ningún coche cumple esos filtros.'}</b><p>${onlyFav?'Pulsa el corazón de una tarjeta para guardarlo aquí.':'Sube el precio máximo o borra algún filtro.'}</p>${onlyFav?'<a class="btn" href="#coches">Ver coches</a>':''}</div>`}</section></div>`}
 
 /* ---------- Ficha ---------- */
+const nz=(v,s)=>(+v>0?String(v).replace('.',',')+(s||''):'—');
 function viewCar(id){const c=CARS.find(x=>x.id===id);if(!c)return viewList();
  const[dc,dt]=DGT[c.dgt];const[dk,dx]=deal(c);const on=favs.includes(c.id);
  return `<div class="crumb"><a href="#coches">← Volver a los coches</a></div>
@@ -295,12 +296,12 @@ function viewCar(id){const c=CARS.find(x=>x.id===id);if(!c)return viewList();
  <div class="det"><div><div class="big">${gal(c)}</div>
   <div class="sect"><h3>Motor y consumo</h3><div class="tw"><table class="why motor"><tbody>
    <tr><th scope="row">Combustible</th><td>${c.comb}</td><th scope="row">Cambio</th><td>${c.cambio}</td></tr>
-   <tr><th scope="row">Cilindrada</th><td>${ev(c)?'No aplica':c.cc.toLocaleString('es-ES',{useGrouping:'always'})+' cc ('+litros(c)+')'}</td><th scope="row">Cilindros</th><td>${ev(c)?'No aplica':c.cil}</td></tr>
-   <tr><th scope="row">Potencia</th><td>${c.cv} CV (${Math.round(c.cv*0.7355)} kW)</td><th scope="row">Par máximo</th><td>${c.par} Nm</td></tr>
-   <tr><th scope="row">Consumo mixto WLTP</th><td>${consTxt(c)}</td><th scope="row">Emisiones CO₂</th><td>${c.co2} g/km</td></tr>
-   <tr><th scope="row">0 a 100 km/h</th><td>${String(c.s100).replace('.',',')} s</td><th scope="row">Velocidad máxima</th><td>${c.vmax} km/h</td></tr>
-   <tr><th scope="row">${ev(c)?'Batería':'Depósito'}</th><td>${ev(c)?c.bat+' kWh':c.dep+' L'}</td><th scope="row">${ev(c)?'Autonomía':'Tracción'}</th><td>${ev(c)?c.aut+' km':c.trac}</td></tr>
-   <tr><th scope="row">Plazas y puertas</th><td>${c.plazas} plazas · ${c.puertas} puertas</td><th scope="row">Maletero</th><td>${c.mal} L</td></tr>
+   <tr><th scope="row">Cilindrada</th><td>${ev(c)?'No aplica':c.cc.toLocaleString('es-ES',{useGrouping:'always'})+' cc ('+litros(c)+')'}</td><th scope="row">Cilindros</th><td>${ev(c)?'No aplica':nz(c.cil)}</td></tr>
+   <tr><th scope="row">Potencia</th><td>${c.cv} CV (${Math.round(c.cv*0.7355)} kW)</td><th scope="row">Par máximo</th><td>${nz(c.par,' Nm')}</td></tr>
+   <tr><th scope="row">Consumo mixto WLTP</th><td>${consTxt(c)}</td><th scope="row">Emisiones CO₂</th><td>${ev(c)?'0 g/km':nz(c.co2,' g/km')}</td></tr>
+   <tr><th scope="row">0 a 100 km/h</th><td>${nz(c.s100,' s')}</td><th scope="row">Velocidad máxima</th><td>${nz(c.vmax,' km/h')}</td></tr>
+   <tr><th scope="row">${ev(c)?'Batería':'Depósito'}</th><td>${ev(c)?nz(c.bat,' kWh'):nz(c.dep,' L')}</td><th scope="row">${ev(c)?'Autonomía':'Tracción'}</th><td>${ev(c)?nz(c.aut,' km'):c.trac}</td></tr>
+   <tr><th scope="row">Plazas y puertas</th><td>${c.plazas} plazas · ${c.puertas} puertas</td><th scope="row">Maletero</th><td>${nz(c.mal,' L')}</td></tr>
   </tbody></table></div><small style="color:var(--muted)">Valores de ejemplo, no oficiales. En tu stock real pon los de la ficha técnica y el consumo homologado WLTP.</small></div>
   ${giroHtml(c)}${danosHtml(c)}<div class="sect"><h3>Informe de historial</h3><div class="tw"><table class="why motor"><tbody>
    <tr><th scope="row">Kilometraje</th><td>${km(c.km)}, contrastado con el informe</td><th scope="row">Propietarios</th><td>${esc(c.prop??HIST.prop[c.id-1]??'Consultar')}</td></tr>
@@ -380,8 +381,8 @@ function viewCompare(){const l=cmp.map(id=>CARS.find(c=>c.id===id)).filter(Boole
  return `<div class="crumb"><a href="#coches">← Volver a los coches</a></div><h1 style="font-size:26px;margin-bottom:12px">Comparar coches</h1><div class="tw"><table class="why motor" style="background:#fff">
  <thead><tr><th></th>${l.map(c=>`<th scope="col" style="font-size:16px;text-transform:none;color:var(--ink)"><a href="#coche-${c.id}">${esc(c.marca)} ${esc(c.modelo)}</a><br><small style="font-weight:400;color:var(--muted)">${esc(c.version)}</small></th>`).join('')}</tr></thead><tbody>
  ${row('Precio',c=>'<b>'+eur(c.precio)+'</b>')}${row('Año',c=>c.anio)}${row('Kilómetros',c=>km(c.km))}${row('Combustible',c=>c.comb)}${row('Etiqueta DGT',c=>DGT[c.dgt][1])}
- ${row('Cambio',c=>c.cambio)}${row('Potencia',c=>c.cv+' CV ('+Math.round(c.cv*0.7355)+' kW)')}${row('Cilindrada',c=>litros(c))}${row('Par máximo',c=>c.par+' Nm')}
- ${row('Consumo mixto',c=>consTxt(c))}${row('Emisiones CO₂',c=>c.co2+' g/km')}${row('0 a 100 km/h',c=>String(c.s100).replace('.',',')+' s')}${row('Maletero',c=>c.mal+' L')}
+ ${row('Cambio',c=>c.cambio)}${row('Potencia',c=>c.cv+' CV ('+Math.round(c.cv*0.7355)+' kW)')}${row('Cilindrada',c=>litros(c))}${row('Par máximo',c=>nz(c.par,' Nm'))}
+ ${row('Consumo mixto',c=>consTxt(c))}${row('Emisiones CO₂',c=>nz(c.co2,' g/km'))}${row('0 a 100 km/h',c=>nz(c.s100,' s'))}${row('Maletero',c=>nz(c.mal,' L'))}
  ${row('Garantía',c=>c.gar+' meses')}${row('Propietarios',c=>esc(c.prop??HIST.prop[c.id-1]??'Consultar'))}${row('Precio frente a referencia',c=>deal(c)[1])}
  </tbody></table></div>`}
 function updCmp(){const b=document.getElementById('cmpbar');if(!cmp.length){b.hidden=true;return}
