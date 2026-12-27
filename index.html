@@ -108,6 +108,8 @@ input[type=range]{width:100%;accent-color:var(--petrol)}
 .foto{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
 .gal img{flex:0 0 100%;min-width:0;scroll-snap-align:start;aspect-ratio:3/2;object-fit:cover;display:block}
+.galw{position:relative}.gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(11,11,12,.62);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}.gnav:hover{background:rgba(11,11,12,.85)}.gprev{left:10px}.gnext{right:10px}.gcount{position:absolute;right:10px;bottom:10px;background:rgba(11,11,12,.7);color:#fff;font-size:13px;padding:3px 9px;border-radius:999px}
+.gthumbs{display:flex;gap:6px;overflow-x:auto;padding:8px 0}.gth{flex:0 0 72px;height:52px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:none;opacity:.7}.gth.on{border-color:var(--signal);opacity:1}.gth img{width:100%;height:100%;object-fit:cover;display:block}
 .navbtn{border:0;background:var(--signal);color:#1a1a1a;font:inherit;font-weight:700;border-radius:8px;padding:8px 14px;cursor:pointer}
 .lg{position:fixed;inset:0;background:rgba(11,11,12,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.lg[hidden]{display:none}
 .lgbox{position:relative;background:#fff;border-radius:14px;padding:24px;width:100%;max-width:400px;max-height:92vh;overflow:auto}
@@ -196,7 +198,7 @@ const SEED=[
  {id:12,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Peugeot_e-3008_Auto_Zuerich_2023_1X7A1012.jpg/1280px-Peugeot_e-3008_Auto_Zuerich_2023_1X7A1012.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Peugeot',modelo:'3008',version:'1.2 PureTech GT Line 130 CV',anio:2020,km:63900,precio:21300,ref:20900,comb:'Gasolina',dgt:'C',cambio:'Automático',cv:130,color:'#f1f1f2',carroc:'suv',prov:'Barcelona',gar:12,eq:['i-Cockpit 3D','Techo solar','Cámara 360°','Asientos de cuero','Faros Full LED']},
  {id:13,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Dacia_Sandero_III_1X7A0382.jpg/1280px-Dacia_Sandero_III_1X7A0382.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Dacia',modelo:'Sandero',version:'1.0 TCe Expression 90 CV',anio:2026,km:0,precio:13990,ref:14490,comb:'Gasolina',dgt:'C',cambio:'Manual',cv:90,color:'#2E3338',carroc:'hatch',prov:'Madrid',gar:36,tipo:'Nuevo',eq:['Pantalla 8"','Cámara trasera','Control de crucero']},
  {id:14,marca:'Toyota',modelo:'Yaris Cross',version:'1.5 Hybrid Active',anio:2026,km:12,precio:27900,ref:28900,comb:'Híbrido',dgt:'ECO',cambio:'Automático',cv:116,color:'#C9A24A',carroc:'suv',prov:'Barcelona',gar:36,tipo:'Nuevo',eq:['Toyota Safety Sense','Pantalla 10,5"','Climatizador']},
- {id:15,fotosDemo:['dokker/7.jpg','dokker/3.jpg','dokker/1.jpg','dokker/9.jpg','dokker/4.jpg','dokker/2.jpg','dokker/8.jpg','dokker/5.jpg','dokker/6.jpg'],marca:'Dacia',modelo:'Dokker',version:'1.5 dCi Ambiance 90 CV',anio:2017,km:128400,precio:7900,ref:8200,comb:'Diésel',dgt:'C',cambio:'Manual',cv:90,color:'#6b7f8f',carroc:'hatch',prov:'Madrid',gar:12,eq:['Puerta lateral corredera','Aire acondicionado','Sensores de aparcamiento','Iluminación LED interior (añadida)']},
+ {id:15,danos:[{x:8,y:80,t:'golpe',n:'Aleta trasera izquierda, sobre el paso de rueda',foto:'dokker/1.jpg'},{x:94,y:30,t:'pintura',n:'Puerta y aleta delanteras derechas, pintura levantada',foto:'dokker/9.jpg'},{x:93,y:15,t:'rayon',n:'Aleta delantera derecha, junto al paso de rueda',foto:'dokker/6.jpg'},{x:88,y:96,t:'golpe',n:'Esquina derecha del paragolpes trasero',foto:'dokker/3.jpg'}],fotosDemo:['dokker/7.jpg','dokker/3.jpg','dokker/1.jpg','dokker/9.jpg','dokker/4.jpg','dokker/2.jpg','dokker/8.jpg','dokker/5.jpg','dokker/6.jpg'],marca:'Dacia',modelo:'Dokker',version:'1.5 dCi Ambiance 90 CV',anio:2017,km:128400,precio:7900,ref:8200,comb:'Diésel',dgt:'C',cambio:'Manual',cv:90,color:'#6b7f8f',carroc:'hatch',prov:'Madrid',gar:12,eq:['Puerta lateral corredera','Aire acondicionado','Sensores de aparcamiento','Iluminación LED interior (añadida)']},
 ];
 /* Ficha técnica de ejemplo (cc, cilindros, par Nm, consumo mixto, CO2 g/km, tracción, plazas, puertas, maletero L, 0-100 s, vmax km/h, depósito L o batería kWh, autonomía km). Valores aproximados, no oficiales. */
 const SPEC={
@@ -279,9 +281,23 @@ const BODY={
  hatch:['M34 142 L40 114 Q46 102 76 98 L120 94 L150 58 Q158 50 176 50 L262 50 Q280 52 292 72 L318 100 L350 106 Q370 112 372 136 L374 144 Z','M126 94 L154 62 Q160 56 176 56 L260 56 Q272 58 282 74 L302 96 Z']
 };
 const okDemo=u=>typeof u==='string'&&(u.startsWith('https://upload.wikimedia.org/')||u.startsWith('https://thumb.wikimedia.org/')||/^dokker\/\d\.jpg$/.test(u));
+const MIN_FOTOS=15;
 const okImg=u=>typeof u==='string'&&u.startsWith(SB_URL+'/storage/v1/object/public/fotos/');
 function gal(c){const f=(c.fotos||[]).filter(okImg);if(!f.length){const d=(c.fotosDemo||[c.fotoDemo]).filter(okDemo);f.push(...d)}if(!f.length)return art(c);
- return '<div class="gal" tabindex="0" aria-label="Fotos de '+esc(c.marca+' '+c.modelo)+'">'+f.map((u,i)=>'<img src="'+esc(u)+'" alt="'+esc(c.marca+' '+c.modelo+', foto '+(i+1))+'" loading="'+(i?'lazy':'eager')+'">').join('')+'</div>'}
+ const nom=esc(c.marca+' '+c.modelo);
+ const im=f.map((u,i)=>'<img src="'+esc(u)+'" alt="'+nom+', foto '+(i+1)+' de '+f.length+'" loading="'+(i?'lazy':'eager')+'">').join('');
+ if(f.length<2)return '<div class="gal" aria-label="Foto de '+nom+'">'+im+'</div>';
+ return '<div class="galw"><div class="gal" tabindex="0" aria-label="Fotos de '+nom+'. Usa las flechas del teclado para cambiar de foto">'+im+'</div>'
+  +'<button type="button" class="gnav gprev" aria-label="Foto anterior">‹</button><button type="button" class="gnav gnext" aria-label="Foto siguiente">›</button><span class="gcount" aria-live="polite">1 / '+f.length+'</span></div>'
+  +'<div class="gthumbs">'+f.map((u,i)=>'<button type="button" class="gth'+(i?'':' on')+'" data-gi="'+i+'" aria-label="Ver foto '+(i+1)+'"><img src="'+esc(u)+'" alt="" loading="lazy"></button>').join('')+'</div>'}
+(function(){const W=e=>e.closest&&e.closest('.galw');
+ const idx=g=>Math.round(g.scrollLeft/Math.max(1,g.clientWidth));
+ const go=(g,i)=>{const n=g.children.length;i=Math.max(0,Math.min(n-1,i));g.scrollTo({left:i*g.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+ const upd=g=>{const w=W(g);if(!w)return;const i=idx(g),n=g.children.length;w.querySelector('.gcount').textContent=(i+1)+' / '+n;const t=w.parentNode.querySelectorAll('.gth');t.forEach((b,k)=>b.classList.toggle('on',k===i));const a=t[i];if(a&&a.parentNode.scrollTo)a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.clientWidth/2,behavior:'auto'})};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.gnav');if(b){const g=W(b).querySelector('.gal');go(g,idx(g)+(b.classList.contains('gnext')?1:-1));return}
+  const t=e.target.closest&&e.target.closest('.gth');if(t){const g=t.parentNode.previousElementSibling.querySelector('.gal');go(g,+t.dataset.gi)}});
+ document.addEventListener('scroll',e=>{const g=e.target;if(g&&g.classList&&g.classList.contains('gal'))upd(g)},true);
+ document.addEventListener('keydown',e=>{const g=e.target;if(g&&g.classList&&g.classList.contains('gal')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();go(g,idx(g)+(e.key==='ArrowRight'?1:-1))}})})();
 function wa(c){return 'https://wa.me/?text='+encodeURIComponent(c.marca+' '+c.modelo+' '+c.version+', '+c.anio+', '+km(c.km)+', '+eur(c.precio)+'\n'+location.href.split('#')[0]+'#coche-'+c.id)}
 function waNeg(c){return NEG.telefono?'https://wa.me/'+String(NEG.telefono).replace(/\D/g,'')+'?text='+encodeURIComponent('Hola, me interesa el '+c.marca+' '+c.modelo+' '+c.version+' ('+eur(c.precio)+').'):''}
 function art(c){const f=(c.fotos||[]).filter(okImg);if(!f.length){const d=(c.fotosDemo||[c.fotoDemo]).filter(okDemo);f.push(...d)}if(f.length)return '<img class="foto" src="'+esc(f[0])+'" alt="'+esc(c.marca+' '+c.modelo)+'" loading="lazy">';const[b,w]=BODY[c.carroc];const dark=shade(c.color,-.25);
@@ -498,7 +514,7 @@ function adminCoches(){
    <div class="agrid">${FIELDS.map(f=>fieldHtml(f,c)).join('')}</div>
    ${danosEditor(c)}
    ${giroEditor(c)}
-   <div class="field"><label for="a-fotos">Fotos del coche (puedes elegir varias; se reducen solas)</label><input id="a-fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div><div id="a-prev"></div>${fotos?`<div style="margin-bottom:8px">${fotos}</div>`:''}
+   <div class="field"><label for="a-fotos">Fotos del coche: mínimo ${MIN_FOTOS} (puedes elegir varias; se reducen solas)</label><input id="a-fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><details open style="margin-top:6px;font-size:13px"><summary><b>Las ${MIN_FOTOS} fotos obligatorias</b></summary><ol style="margin:6px 0 0 18px"><li>Frontal</li><li>Trasera</li><li>Lateral izquierdo completo</li><li>Lateral derecho completo</li><li>Tres cuartos delantero izquierdo</li><li>Tres cuartos delantero derecho</li><li>Tres cuartos trasero izquierdo</li><li>Tres cuartos trasero derecho</li><li>Salpicadero y volante</li><li>Asientos delanteros</li><li>Asientos traseros y maletero</li><li>Cuentakilómetros encendido</li><li>Ruedas delanteras y estado de los neumáticos</li><li>Ruedas traseras y estado de los neumáticos</li><li>Vista general de todos los desperfectos juntos. Además, una foto de cada daño en el croquis de abajo.</li></ol></details></div><div id="a-prev"></div>${fotos?`<div style="margin-bottom:8px">${fotos}</div>`:''}
    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" type="submit">Guardar</button><button class="btn sec" type="button" data-acancel>Cancelar</button></div></form>`}
  const aviso=DB_IDS.size===0?`<div class="panel" style="margin-bottom:14px;background:#f6eed7">Estás viendo coches de ejemplo. Al guardar el primer coche tuyo, los de ejemplo desaparecen. Si quieres editarlos, pulsa "Cargar los 12 de ejemplo".</div>`:'';
  const filas=CARS.map(c=>`<tr><td><b>${esc(c.marca)} ${esc(c.modelo)}</b><br><small style="color:var(--muted)">${esc(c.version)}</small></td><td>${esc(c.anio)}</td><td>${eur(+c.precio||0)}</td>
@@ -586,6 +602,8 @@ async function adminSave(){
  o.id=old?old.id:(DB_IDS.size?CARS.reduce((m,c)=>Math.max(m,+c.id||0),0):0)+1;
  if(!o.marca||!o.modelo||!o.precio){ADM.msg='Marca, modelo y precio son obligatorios.';render(true);return}
  const quitar=new Set([...document.querySelectorAll('[data-aquitar]:checked')].map(i=>i.value));
+ {const nf=((old&&old.fotos)||[]).filter(u=>!quitar.has(u)).length+((document.getElementById('a-fotos')||{files:[]}).files||[]).length;
+  if(o.estado!=='vendido'&&nf<MIN_FOTOS){ADM.msg='Cada anuncio necesita al menos '+MIN_FOTOS+' fotos y ahora tiene '+nf+'. Faltan '+(MIN_FOTOS-nf)+'. Mira la lista de fotos obligatorias bajo el selector.';render(true);return}}
  o.fotos=((old&&old.fotos)||[]).filter(u=>!quitar.has(u));
  o.danos=[];
  o.giro=((old&&old.giro)||[]).filter(u=>!quitar.has(u));
