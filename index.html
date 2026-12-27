@@ -547,9 +547,10 @@ async function adminSave(){
  if(!o.marca||!o.modelo||!o.precio){ADM.msg='Marca, modelo y precio son obligatorios.';render(true);return}
  const quitar=new Set([...document.querySelectorAll('[data-aquitar]:checked')].map(i=>i.value));
  o.fotos=((old&&old.fotos)||[]).filter(u=>!quitar.has(u));
- o.danos=(ADM.danos||[]).slice(0,30);
+ o.danos=[];
  o.giro=((old&&old.giro)||[]).filter(u=>!quitar.has(u));
  try{
+  for(const d of (ADM.danos||[]).slice(0,30)){const x={...d};if(x._f){const blob=await reducir(x._f);const path='c'+o.id+'/d'+String(Date.now()).slice(-7)+'-'+o.danos.length+'.jpg';const{error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;x.foto=SB_URL+'/storage/v1/object/public/fotos/'+path}delete x._f;delete x._p;o.danos.push(x)}
   const files=[...(document.getElementById('a-fotos').files||[])];let n=0;
   for(const f of files){const blob=await reducir(f);const path='c'+o.id+'/'+Date.now()+'-'+(n++)+'.jpg';
    const{error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
@@ -778,7 +779,7 @@ function legalNota(){return '<p class="lgs" style="margin:8px 0">Responsable: '+
 const DANO_TIPOS=[['rayon','Rayón','#C9A24A'],['golpe','Golpe o abolladura','#5a5e64'],['pintura','Desconchón de pintura','#8a8e94'],['oxido','Óxido','#7a5f12'],['cristal','Cristal picado o roto','#2E3338'],['desgaste','Desgaste (llanta, neumático, interior)','#C9A24A'],['otro','Otro','#4a4f55']];
 const dTipo=k=>DANO_TIPOS.find(t=>t[0]===k)||DANO_TIPOS[6];
 function carSvg(marks,clic){
- const m=(marks||[]).map((d,i)=>{const t=dTipo(d.t);return `<g class="dm"><circle cx="${d.x*2}" cy="${d.y*4.2}" r="11" fill="${t[2]}" stroke="#fff" stroke-width="2"/><text x="${d.x*2}" y="${d.y*4.2+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" style="pointer-events:none">${i+1}</text></g>`}).join('');
+ const m=(marks||[]).map((d,i)=>{const t=dTipo(d.t);return `<g class="dm"${clic?'':` data-dk="${i}" tabindex="0" role="button" aria-label="Ver daño ${i+1}: ${t[1]}"`}><circle cx="${d.x*2}" cy="${d.y*4.2}" r="11" fill="${t[2]}" stroke="#fff" stroke-width="2"/><text x="${d.x*2}" y="${d.y*4.2+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" style="pointer-events:none">${i+1}</text></g>`}).join('');
  return `<svg id="${clic?'dk-svg':''}" viewBox="0 0 200 420" role="img" aria-label="Croquis del coche visto desde arriba con las marcas de daños" style="width:100%;max-width:260px;display:block;margin:auto;${clic?'cursor:crosshair;touch-action:manipulation':''}">
  <rect x="0" y="0" width="200" height="420" rx="14" fill="#f4f4f5"/>
  <g fill="#d2d2d6" stroke="#4a4f55" stroke-width="2"><rect x="20" y="70" width="22" height="52" rx="7" fill="#2E3338"/><rect x="158" y="70" width="22" height="52" rx="7" fill="#2E3338"/><rect x="20" y="300" width="22" height="52" rx="7" fill="#2E3338"/><rect x="158" y="300" width="22" height="52" rx="7" fill="#2E3338"/>
@@ -786,12 +787,15 @@ function carSvg(marks,clic){
  <path d="M58 118 Q100 106 142 118 L146 156 Q100 148 54 156Z" fill="#cfcfd3"/><path d="M60 300 Q100 310 140 300 L144 338 Q100 346 56 338Z" fill="#cfcfd3" transform="translate(0,-22)"/>
  <rect x="58" y="160" width="84" height="108" rx="10" fill="#fafafa"/><path d="M36 128 l-10 6 v14 l14 -4z M164 128 l10 6 v14 l-14 -4z" fill="#4a4f55"/></g>
  <g font-size="11" fill="#8a8e94" text-anchor="middle" font-family="sans-serif"><text x="100" y="17">DELANTE</text><text x="100" y="414">DETRÁS</text><text x="8" y="215" transform="rotate(-90 8 215)">IZQUIERDA</text><text x="192" y="215" transform="rotate(90 192 215)">DERECHA</text></g>${m}</svg>`}
-function listaDanos(marks,del){return (marks||[]).map((d,i)=>{const t=dTipo(d.t);return `<div class="srow"><span><b style="color:${t[2]}">${i+1}</b> · ${esc(t[1])}${d.n?' · '+esc(d.n):''}</span>${del?`<button class="btn sec" type="button" data-dkdel="${i}">Quitar</button>`:''}</div>`}).join('')}
-function danosHtml(c){const d=(c.danos||[]).filter(x=>x&&typeof x.x==='number');
- return `<div class="sect"><h3>Estado de la carrocería y desgastes</h3>${d.length?`<div style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:16px;align-items:start">${carSvg(d,false)}<div>${listaDanos(d,false)}</div></div>`:'<p>El vendedor no ha declarado daños ni desgastes.</p>'}
+function listaDanos(marks,del,pub){return (marks||[]).map((d,i)=>{const t=dTipo(d.t),thumb=d._p||d.foto,nom=`<b style="color:${t[2]}">${i+1}</b> · ${esc(t[1])}${d.n?' · '+esc(d.n):''}`;
+ if(pub)return `<div class="srow dkrow" data-dk="${i}" tabindex="0" role="button"><span>${nom}</span><span class="dkhint">Ver foto ›</span></div>`;
+ return `<div class="srow"><span>${nom}</span>${del?`${thumb?`<img src="${esc(thumb)}" alt="" style="width:44px;height:32px;object-fit:cover;border-radius:6px">`:''}<label class="btn sec" style="cursor:pointer">${thumb?'Cambiar foto':'Añadir foto'}<input type="file" accept="image/jpeg,image/png,image/webp" data-dkfoto="${i}" hidden></label><button class="btn sec" type="button" data-dkdel="${i}">Quitar</button>`:''}</div>`}).join('')}
+let DK_ACT=[],DK_DEMO=false,DK_OPEN=null;
+function danosHtml(c){const d=(c.danos||[]).filter(x=>x&&typeof x.x==='number');DK_ACT=d;DK_DEMO=!DB_IDS.has(c.id);
+ return `<div class="sect"><h3>Estado de la carrocería y desgastes</h3>${d.length?`<div style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:16px;align-items:start">${carSvg(d,false)}<div>${listaDanos(d,false,true)}</div></div>`:'<p>El vendedor no ha declarado daños ni desgastes.</p>'}
  <p style="font-size:13px;color:var(--muted);margin-top:8px">Información declarada por el vendedor. Te recomendamos ver el coche antes de decidir.</p></div>`}
 function danosEditor(c){const d=ADM.danos||[];
- return `<div class="panel" style="margin:14px 0"><b>Daños y desgastes</b><p style="margin:4px 0 10px;font-size:13.5px;color:var(--muted)">Elige el tipo, escribe una nota corta si quieres y pulsa sobre el croquis donde está el daño. Se mostrará al cliente en la ficha.</p>
+ return `<div class="panel" style="margin:14px 0"><b>Daños y desgastes</b><p style="margin:4px 0 10px;font-size:13.5px;color:var(--muted)">Elige el tipo, escribe una nota corta si quieres y pulsa sobre el croquis donde está el daño. Después puedes añadir una foto a cada daño: el cliente la verá al pulsar el número.</p>
   <div class="agrid"><div class="field"><label for="dk-tipo">Tipo</label><select id="dk-tipo">${DANO_TIPOS.map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join('')}</select></div>
   <div class="field"><label for="dk-nota">Nota (opcional)</label><input id="dk-nota" type="text" maxlength="80" placeholder="Puerta delantera izquierda, 5 cm"></div></div>
   <div style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:16px;align-items:start"><div id="dk-box">${carSvg(d,true)}</div><div id="dk-list">${listaDanos(d,true)||'<p style="color:var(--muted)">Sin marcas todavía.</p>'}</div></div></div>`}
@@ -805,6 +809,59 @@ document.addEventListener('click',e=>{
  const nota=document.getElementById('dk-nota');
  ADM.danos.push({x,y,t:document.getElementById('dk-tipo').value,n:(nota.value||'').trim().slice(0,80)});nota.value='';danosRefresh()});
 
+
+/* ---------- Foto del daño al pulsar el número (animación tipo Apple) ---------- */
+(function(){const st=document.createElement('style');st.textContent=`
+.dkov{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(10,10,12,.46);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+.dkcard{width:min(92vw,560px);background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);position:relative;outline:none;will-change:transform}
+.dkph{aspect-ratio:4/3;background:#151517;touch-action:none;position:relative;overflow:hidden}
+.dkph img,.dkph svg{width:100%;height:100%;object-fit:cover;display:block}
+.dkph .dkex span{position:absolute;left:14px;bottom:12px;font-size:12px;color:#fff;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:999px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dkno{display:grid;place-items:center;height:100%;color:#cfcfd3;text-align:center;padding:24px}
+.dkin{padding:16px 20px 20px}.dkin b{font-size:19px}.dkin p{margin:6px 0 0;color:var(--muted)}
+.dkx{position:absolute;top:12px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(30,30,32,.55);color:#fff;font-size:15px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.dm{cursor:pointer;transition:transform .28s cubic-bezier(.2,.9,.1,1.04);transform-box:fill-box;transform-origin:center}.dm:hover,.dm:focus-visible{transform:scale(1.28)}.dm:focus-visible{outline:none}
+.dkrow{cursor:pointer;border-radius:10px;padding-left:6px;padding-right:6px;transition:background .2s}.dkrow:hover,.dkrow:focus-visible{background:#f1f1f2;outline:none}
+.srow .dkhint{flex:none;color:var(--muted);font-size:13px}
+body.dkopen{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.dm{transition:none}}`;document.head.appendChild(st)})();
+function fotoEjemplo(k){const P='<rect width="800" height="600" fill="url(#pn)"/><rect width="800" height="600" fill="url(#hl)"/>';
+ const defs='<defs><linearGradient id="pn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E3338"/><stop offset=".55" stop-color="#151517"/><stop offset="1" stop-color="#2E3338"/></linearGradient><linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="dent"><stop offset="0" stop-color="#0b0b0c" stop-opacity=".85"/><stop offset=".6" stop-color="#0b0b0c" stop-opacity=".35"/><stop offset="1" stop-color="#0b0b0c" stop-opacity="0"/></radialGradient><radialGradient id="ox"><stop offset="0" stop-color="#8a6a1c"/><stop offset=".6" stop-color="#5a460c" stop-opacity=".8"/><stop offset="1" stop-color="#5a460c" stop-opacity="0"/></radialGradient><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#8d9096"/><stop offset="1" stop-color="#cfcfd3"/></linearGradient></defs>';
+ let g='';
+ if(k==='rayon')g='<g fill="none" stroke-linecap="round"><path d="M110 430 C300 370 480 305 710 185" stroke="#fff" stroke-opacity=".14" stroke-width="14"/><path d="M110 430 C300 370 480 305 710 185" stroke="#e8e8ea" stroke-width="3"/><path d="M140 452 C320 392 500 330 690 222" stroke="#e8e8ea" stroke-opacity=".6" stroke-width="2"/><path d="M190 478 C340 428 520 356 660 268" stroke="#e8e8ea" stroke-opacity=".45" stroke-width="1.6"/></g>';
+ else if(k==='golpe')g='<ellipse cx="400" cy="300" rx="250" ry="165" fill="url(#dent)"/><path d="M215 262 Q400 130 585 250" stroke="#fff" stroke-opacity=".38" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M230 350 Q400 455 575 345" stroke="#0b0b0c" stroke-opacity=".5" stroke-width="9" fill="none" stroke-linecap="round"/>';
+ else if(k==='pintura'||k==='otro')g='<path d="M300 250 L360 215 L430 235 L470 300 L450 365 L380 390 L320 350 L285 300Z" fill="#8d9096" stroke="#cfcfd3" stroke-width="2"/><path d="M345 275 L400 262 L425 305 L395 345 L350 325Z" fill="#5a5e64"/><circle cx="500" cy="250" r="9" fill="#8d9096"/><circle cx="260" cy="380" r="6" fill="#8d9096"/><circle cx="520" cy="360" r="5" fill="#8d9096"/>';
+ else if(k==='oxido')g='<circle cx="360" cy="310" r="120" fill="url(#ox)"/><circle cx="470" cy="260" r="70" fill="url(#ox)"/><circle cx="430" cy="380" r="56" fill="url(#ox)"/><circle cx="270" cy="390" r="36" fill="url(#ox)"/>';
+ else if(k==='cristal'){let l='';for(let a=0;a<360;a+=24){const r=(a%48?120:230)+((a*7)%60),x=420+Math.cos(a*Math.PI/180)*r,y=280+Math.sin(a*Math.PI/180)*r*.8;l+=`<path d="M420 280 L${x.toFixed(0)} ${y.toFixed(0)}" stroke="#e8e8ea" stroke-opacity=".75" stroke-width="2"/>`}g=`<rect width="800" height="600" fill="#0b0b0c" fill-opacity=".55"/>${l}<circle cx="420" cy="280" r="24" fill="#e8e8ea" fill-opacity=".5"/><circle cx="420" cy="280" r="70" fill="none" stroke="#e8e8ea" stroke-opacity=".4" stroke-width="2"/>`}
+ else if(k==='desgaste')g='<circle cx="400" cy="320" r="250" fill="url(#rim)"/><circle cx="400" cy="320" r="170" fill="#2E3338"/><circle cx="400" cy="320" r="60" fill="#151517"/><path d="M190 240 A250 250 0 0 1 330 105" stroke="#5a5e64" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M215 290 A250 250 0 0 1 235 210" stroke="#2E3338" stroke-width="6" fill="none" stroke-linecap="round"/>';
+ return `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Imagen de ejemplo">${defs}${P}${g}</svg>`}
+function abrirDano(i,src){const d=DK_ACT[i];if(!d||DK_OPEN)return;const t=dTipo(d.t),prev=document.activeElement,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const foto=d.foto?`<img src="${esc(d.foto)}" alt="Foto del daño: ${esc(t[1])}">`:(DK_DEMO?`<div class="dkex" style="height:100%">${fotoEjemplo(d.t)}<span>Imagen de ejemplo</span></div>`:'<div class="dkno">El vendedor no ha añadido foto de este daño.</div>');
+ const ov=document.createElement('div');ov.className='dkov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',t[1]);
+ ov.innerHTML=`<div class="dkcard" tabindex="-1"><button class="dkx" type="button" aria-label="Cerrar">✕</button><div class="dkph">${foto}</div><div class="dkin"><b>${i+1} · ${esc(t[1])}</b>${d.n?`<p>${esc(d.n)}</p>`:''}</div></div>`;
+ document.body.appendChild(ov);document.body.classList.add('dkopen');
+ const card=ov.firstChild,x=card.querySelector('.dkx');DK_OPEN={ov,card,src,prev};
+ const origen=()=>{if(!(src&&src.isConnected))return 'translateY(40px) scale(.9)';const r=src.getBoundingClientRect(),c=card.getBoundingClientRect();return `translate(${r.left+r.width/2-c.left-c.width/2}px,${r.top+r.height/2-c.top-c.height/2}px) scale(${Math.max(.06,Math.min(.3,r.width/c.width))})`};
+ DK_OPEN.origen=origen;
+ ov.animate([{opacity:0},{opacity:1}],{duration:reduce?120:380,easing:'ease-out',fill:'both'});
+ const ent=card.animate(reduce?[{opacity:0},{opacity:1}]:[{transform:origen(),opacity:0,borderRadius:'80px'},{transform:'none',opacity:1,borderRadius:'26px'}],{duration:reduce?120:560,easing:'cubic-bezier(.2,.9,.1,1.04)',fill:'forwards'});
+ ent.finished.then(()=>{try{ent.commitStyles()}catch(_){}ent.cancel();card.style.transform='none'}).catch(()=>{});
+ x.focus({preventScroll:true});
+ x.addEventListener('click',cerrarDano);ov.addEventListener('click',e=>{if(e.target===ov)cerrarDano()});
+ let y0=null,dy=0;const zona=e=>e.target.closest('.dkph,.dkin');
+ card.addEventListener('pointerdown',e=>{if(!zona(e)||e.target.closest('button'))return;y0=e.clientY;dy=0;card.setPointerCapture(e.pointerId);card.style.transition='none'});
+ card.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);card.style.transform=`translateY(${dy}px) scale(${1-Math.min(dy,400)/2000})`;ov.style.background=`rgba(10,10,12,${.46*(1-Math.min(dy,300)/400)})`});
+ const suelta=()=>{if(y0===null)return;y0=null;if(dy>110){cerrarDano()}else{card.style.transition='transform .45s cubic-bezier(.2,.9,.1,1.04)';card.style.transform='none';ov.style.background=''}};
+ card.addEventListener('pointerup',suelta);card.addEventListener('pointercancel',suelta)}
+function cerrarDano(){if(!DK_OPEN)return;const{ov,card,prev,origen}=DK_OPEN;DK_OPEN=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const cur=getComputedStyle(card).transform;card.style.transition='none';
+ const a=card.animate(reduce?[{opacity:1},{opacity:0}]:[{transform:cur==='none'?'none':cur,opacity:1},{transform:origen(),opacity:0}],{duration:reduce?100:380,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+ ov.animate([{opacity:1},{opacity:0}],{duration:reduce?100:380,fill:'forwards'});
+ const fin=()=>{ov.remove();document.body.classList.remove('dkopen');if(prev&&prev.isConnected&&prev.focus)prev.focus({preventScroll:true})};a.finished.then(fin).catch(fin)}
+document.addEventListener('keydown',e=>{if(DK_OPEN){if(e.key==='Escape'){e.preventDefault();cerrarDano()}else if(e.key==='Tab'){e.preventDefault();DK_OPEN.ov.querySelector('.dkx').focus()}return}
+ const el=e.target.closest&&e.target.closest('[data-dk]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abrirDano(+el.dataset.dk,el)}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-dk]');if(el&&!e.target.closest('#dk-svg'))abrirDano(+el.dataset.dk,el.querySelector('circle')||el)});
+document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('[data-dkfoto]');if(!f||!f.files[0])return;const k=+f.dataset.dkfoto;if(!ADM.danos[k])return;ADM.danos[k]._f=f.files[0];ADM.danos[k]._p=URL.createObjectURL(f.files[0]);danosRefresh()});
 /* ---------- Vista 360° con fotos (sin servidor): el cliente gira el coche ---------- */
 function giroFotos(c){return (c.giro||[]).filter(okImg)}
 function giroHtml(c){const f=giroFotos(c);if(f.length<4)return '';
