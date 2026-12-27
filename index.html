@@ -632,14 +632,17 @@ document.addEventListener('input',e=>{if(e.target.id==='c-q'){ADM.q=e.target.val
 const LG={tab:'correo',pass:false,paso:0,msg:'',tel:''};
 const PROV={google:false,facebook:false,apple:false,phone:false};
 async function cargarProveedores(){try{const r=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}});const d=await r.json(),x=d.external||{};PROV.google=!!x.google;PROV.facebook=!!x.facebook;PROV.apple=!!x.apple;PROV.phone=!!x.phone}catch(e){}}
+function errAuth(e){const t=String(e&&e.message||'');if((e&&e.status===429)||/rate limit|too many/i.test(t))return 'Se han enviado demasiados correos seguidos. Espera unos minutos e inténtalo otra vez, o entra con tu contraseña.';if(/invalid login/i.test(t))return 'Correo o contraseña incorrectos. Si siempre entraste con enlace por correo, aún no tienes contraseña: pulsa «Olvidé mi contraseña» para crearla.';if(/not confirmed/i.test(t))return 'Falta confirmar tu correo: abre el enlace que te enviamos.';return t}
+function guardarClave(m,p){try{if(window.PasswordCredential&&m)navigator.credentials.store(new PasswordCredential({id:m,password:p,name:m}))}catch(e){}}
 function lgHtml(){
+ if(LG.nueva)return `<h2 id="lgtit" style="font-size:22px">Elige tu contraseña</h2><form id="lg-form" autocomplete="on"><div class="field"><label for="lg-user">Correo</label><input id="lg-user" name="email" type="email" autocomplete="username" readonly value="${esc((SESSION&&SESSION.user.email)||'')}"></div><div class="field"><label for="lg-new">Contraseña nueva (mínimo 6 caracteres)</label><input id="lg-new" name="password" type="password" autocomplete="new-password"></div><button class="btn block" type="submit" data-lgnueva>Guardar contraseña</button></form><div role="status" class="lgmsg">${esc(LG.msg)}</div>`;
  const pb=(k,t)=>`<button type="button" class="prov ${k}" data-prov="${k}" ${PROV[k]?'':'disabled'}>${t}${PROV[k]?'':' <small>(sin activar)</small>'}</button>`;
  const cuerpo=LG.tab==='correo'
-  ?`<div class="field"><label for="lg-mail">Correo</label><input id="lg-mail" type="email" autocomplete="username" inputmode="email"></div>
-    ${LG.pass?`<div class="field"><label for="lg-pass">Contraseña (mínimo 6 caracteres)</label><input id="lg-pass" type="password" autocomplete="current-password"></div>
-     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-lgin>Entrar</button><button class="btn sec" type="button" data-lgalta>Crear cuenta</button></div>
-     <p><button type="button" class="linkbtn" data-lgpass>Prefiero un enlace por correo</button></p>`
-     :`<button class="btn block" type="button" data-lgmagic>Enviarme un enlace de acceso</button><p><button type="button" class="linkbtn" data-lgpass>Prefiero usar contraseña</button></p>`}`
+  ?`<form id="lg-form" autocomplete="on"><div class="field"><label for="lg-mail">Correo</label><input id="lg-mail" name="email" type="email" autocomplete="username" inputmode="email"></div>
+    ${LG.pass?`<div class="field"><label for="lg-pass">Contraseña (mínimo 6 caracteres)</label><input id="lg-pass" name="password" type="password" autocomplete="current-password"></div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" data-lgin>Entrar</button><button class="btn sec" type="button" data-lgalta>Crear cuenta</button></div>
+     <p><button type="button" class="linkbtn" data-lgreset>Olvidé mi contraseña</button> · <button type="button" class="linkbtn" data-lgpass>Prefiero un enlace por correo</button></p>`
+     :`<button class="btn block" type="button" data-lgmagic>Enviarme un enlace de acceso</button><p><button type="button" class="linkbtn" data-lgpass>Prefiero usar contraseña</button></p>`}</form>`
   :(PROV.phone
    ?(LG.paso===0?`<div class="field"><label for="lg-tel">Teléfono con prefijo</label><input id="lg-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="+34600111222" value="${esc(LG.tel)}"></div><button class="btn block" type="button" data-lgsms>Enviarme un código por SMS</button>`
     :`<div class="field"><label for="lg-cod">Código recibido en ${esc(LG.tel)}</label><input id="lg-cod" type="text" inputmode="numeric" autocomplete="one-time-code"></div><button class="btn block" type="button" data-lgverify>Verificar código</button>`)
@@ -658,11 +661,11 @@ async function asegurarCliente(){try{if(!SESSION||IS_ADMIN)return;const u=SESSIO
  const r=await sb.from('clientes').select('id').eq('user_id',u.id).maybeSingle();if(r.data)return;
  await sb.from('clientes').insert({user_id:u.id,nombre:m.full_name||m.name||'',email:u.email||null,telefono:u.phone||null,origen:'login',estado:'nuevo'})}catch(e){}}
 async function afterAuth(){await refreshAuth();updNav();
- if(SESSION){await asegurarCliente();cerrarLogin();const v=sessionStorage.getItem('autoplaza-volver');if(v){sessionStorage.removeItem('autoplaza-volver');location.hash=v}}
+ if(SESSION){await asegurarCliente();if(!LG.nueva)cerrarLogin();const v=sessionStorage.getItem('autoplaza-volver');if(v){sessionStorage.removeItem('autoplaza-volver');location.hash=v}}
  if(IS_ADMIN)await cargarAdmin();render(true)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const l=document.getElementById('lg');if(l&&!l.hidden)cerrarLogin()}});
 document.addEventListener('click',async e=>{
- const lg=e.target.closest('[data-login],[data-lgclose],[data-prov],[data-lgtab],[data-lgmagic],[data-lgpass],[data-lgin],[data-lgalta],[data-lgsms],[data-lgverify],[data-lgmode]');
+ const lg=e.target.closest('[data-login],[data-lgclose],[data-prov],[data-lgtab],[data-lgmagic],[data-lgpass],[data-lgin],[data-lgalta],[data-lgsms],[data-lgverify],[data-lgmode],[data-lgreset],[data-lgnueva]');
  if(!lg&&e.target.id==='lg'){cerrarLogin();return}
  if(!lg||!sb)return;const d=lg.dataset,g=i=>(document.getElementById(i)||{}).value||'';
  if(d.lgmode==='salir'){await sb.auth.signOut();SESSION=null;IS_ADMIN=false;CONSULTAS=[];CLIENTES=[];VENTAS=[];document.getElementById('navadmin').hidden=true;updNav();if(location.hash==='#admin')location.hash='#coches';render(true);return}
@@ -675,11 +678,19 @@ document.addEventListener('click',async e=>{
  if(d.lgmagic!==undefined){const m=g('lg-mail').trim();if(!/.+@.+\..+/.test(m)){LG.msg='Escribe un correo válido.';lgRender();return}
   sessionStorage.setItem('autoplaza-volver',location.hash||'#coches');
   const{error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
-  LG.msg=error?error.message:'Listo. Abre el enlace que te hemos enviado a '+m+'.';lgRender();return}
+  LG.msg=error?errAuth(error):'Listo. Abre el enlace que te hemos enviado a '+m+'.';lgRender();return}
+ if(d.lgreset!==undefined){const m=g('lg-mail').trim();if(!/.+@.+\..+/.test(m)){LG.msg='Escribe tu correo arriba y vuelve a pulsar.';lgRender();return}
+  const{error}=await sb.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});LG.msg=error?errAuth(error):'Listo. Abre el enlace que te hemos enviado a '+m+' para elegir tu contraseña.';lgRender();return}
+ if(d.lgnueva!==undefined){const p=g('lg-new');if(p.length<6){LG.msg='La contraseña necesita al menos 6 caracteres.';lgRender();return}
+  const{error}=await sb.auth.updateUser({password:p});if(error){LG.msg=errAuth(error);lgRender();return}guardarClave(SESSION&&SESSION.user.email,p);LG.nueva=false;cerrarLogin();return}
  if(d.lgin!==undefined||d.lgalta!==undefined){const m=g('lg-mail').trim(),p=g('lg-pass');
   if(!/.+@.+\..+/.test(m)||p.length<6){LG.msg='Escribe un correo válido y una contraseña de al menos 6 caracteres.';lgRender();return}
-  if(d.lgin!==undefined){const{error}=await sb.auth.signInWithPassword({email:m,password:p});LG.msg=error?'No se pudo entrar: '+error.message:'';if(error)lgRender()}
-  else{const{error}=await sb.auth.signUp({email:m,password:p,options:{emailRedirectTo:location.origin+location.pathname}});LG.msg=error?error.message:'Cuenta creada. Confirma el enlace que te hemos enviado y vuelve a entrar.';lgRender()}return}
+  if(d.lgin!==undefined){const{error}=await sb.auth.signInWithPassword({email:m,password:p});if(error){LG.msg=errAuth(error);lgRender()}else guardarClave(m,p)}
+  else{const{data,error}=await sb.auth.signUp({email:m,password:p,options:{emailRedirectTo:location.origin+location.pathname}});
+   if(error)LG.msg=errAuth(error);
+   else if(data.user&&data.user.identities&&!data.user.identities.length)LG.msg='Ese correo ya tiene cuenta. Pulsa «Entrar» o «Olvidé mi contraseña».';
+   else{if(data.session)guardarClave(m,p);LG.msg=data.session?'':'Cuenta creada. Confirma el enlace que te hemos enviado y vuelve a entrar.'}
+   lgRender()}return}
  if(d.lgsms!==undefined){const tel=g('lg-tel').replace(/\s/g,'');if(!/^\+\d{8,15}$/.test(tel)){LG.msg='Escribe el teléfono con prefijo, por ejemplo +34600111222.';lgRender();return}
   LG.tel=tel;const{error}=await sb.auth.signInWithOtp({phone:tel});if(error){LG.msg=error.message}else{LG.paso=1;LG.msg='Te hemos enviado un SMS.'}lgRender();return}
  if(d.lgverify!==undefined){const{error}=await sb.auth.verifyOtp({phone:LG.tel,token:g('lg-cod').trim(),type:'sms'});if(error){LG.msg='Código incorrecto: '+error.message;lgRender()}return}});
@@ -703,10 +714,12 @@ async function refreshAuth(){const{data}=await sb.auth.getSession();SESSION=data
  AUTH_READY=true;document.getElementById('navadmin').hidden=!IS_ADMIN}
 async function initDb(){
  try{if(!window.supabase)return;sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true}});DB=sb;
-  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED')setTimeout(afterAuth,0)});
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{LG.nueva=true;abrirLogin()},50);if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED')setTimeout(afterAuth,0)});
   await Promise.all([refreshAuth(),cargarProveedores()]);updNav();if(IS_ADMIN)await cargarAdmin();await cargar();
   setInterval(()=>{if(!document.hidden)cargar()},60000)}catch(e){}}
 
+
+document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='lg-form')return;e.preventDefault();if(e.submitter)return;const b=document.querySelector('#lg-form [data-lgmagic]');if(b)b.click()});
 /* ---------- Lector de ficha técnica e ITV (OCR en el navegador, nada sale del equipo) ---------- */
 const OCR={w:null,busy:false};
 const KW2CV=1.35962;
