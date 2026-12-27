@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Autoplaza | Coches de ocasión con garantía</title>
+<title>Vicam-GO | Coches de ocasión con garantía</title>
 <meta name="description" content="Coches de ocasión con garantía, etiqueta DGT, informe de historial y financiación. Filtra por precio, combustible, potencia y consumo.">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Autoplaza | Coches de ocasión con garantía">
+<meta property="og:title" content="Vicam-GO | Coches de ocasión con garantía">
 <meta property="og:description" content="Mira nuestro stock: ficha técnica completa, etiqueta DGT, historial y cuota orientativa.">
-<meta property="og:image" content="og.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2a900'/%3E%3Cpath d='M5 20l3-7q1-2 4-2h8q3 0 4 2l3 7v4H5z' fill='%23093f4b'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://qiakhiakutjnsybrergb.supabase.co" crossorigin><meta name="theme-color" content="#093f4b">
+<meta property="og:image" content="https://roberttopala25-spec.github.io/autoplaza/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://qiakhiakutjnsybrergb.supabase.co" crossorigin><meta name="theme-color" content="#0b0b0c">
 <style>
 /* Layout: cabecera fija, franja de confianza, rejilla de filtros + tarjetas; ficha y páginas internas por hash. */
 :root{
-  --ink:#14222b; --muted:#5b6b75; --bg:#f3f5f4; --card:#ffffff; --line:#dbe2e0;
-  --petrol:#0d5666; --petrol-d:#093f4b; --signal:#f2a900; --good:#1a7f4b; --warn:#b4540a; --bad:#a32d2d;
+  --ink:#151517; --muted:#5b6b75; --bg:#f3f5f4; --card:#ffffff; --line:#dbe2e0;
+  --petrol:#1d1d20; --petrol-d:#0b0b0c; --signal:#C9A24A; --good:#1a7f4b; --warn:#b4540a; --bad:#a32d2d;
   --f-display:'Avenir Next','Segoe UI','Helvetica Neue',Arial,sans-serif; --f-body:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   color-scheme:light;
 }
@@ -30,7 +30,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 header{background:var(--petrol-d);color:#fff;position:sticky;top:0;z-index:10}
 header .wrap{display:flex;align-items:center;gap:16px;height:60px}
 .logo{font:800 22px var(--f-display);letter-spacing:-.02em;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
-.logo svg{width:30px;height:30px}
+.logo img{height:34px;width:auto}
 nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:#d6e6ea;text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:500;font-size:15px}
 nav a:hover,nav a.on{background:rgba(255,255,255,.14);color:#fff}
@@ -130,7 +130,7 @@ nav a[hidden]{display:none}
 .motor th{text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--muted);font-weight:600;border-top:1px solid var(--line);width:22%}
 .motor td{border-top:1px solid var(--line);font-weight:600}
 .page ol,.page ul{padding-left:20px}.page li{margin-bottom:8px}
-footer{background:var(--petrol-d);color:#b9d3d9;padding:20px 0;font-size:13.5px}
+footer{background:var(--petrol-d);color:#cfcfd3;padding:20px 0;font-size:13.5px}
 @media (max-width:860px){
   .layout,.det{grid-template-columns:1fr}
   aside.filters{position:static}
@@ -146,9 +146,8 @@ footer{background:var(--petrol-d);color:#b9d3d9;padding:20px 0;font-size:13.5px}
 <body>
 <header>
   <div class="wrap">
-    <a class="logo" href="#coches" aria-label="Autoplaza, inicio">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#f2a900"/><path d="M5 20l3-7q1-2 4-2h8q3 0 4 2l3 7v4h-3a3 3 0 0 0-6 0h-4a3 3 0 0 0-6 0H5z" fill="#093f4b"/><circle cx="10" cy="24" r="2" fill="#f2a900"/><circle cx="22" cy="24" r="2" fill="#f2a900"/></svg>
-      <span id="bname">Autoplaza</span>
+    <a class="logo" href="#coches" aria-label="Vicam-GO, inicio"><img src="marca.svg" alt="" width="40" height="33">
+      <span id="bname">Vicam-GO</span>
     </a>
     <nav aria-label="Principal">
       <a href="#coches" data-nav="coches">Comprar</a>
@@ -171,7 +170,7 @@ footer{background:var(--petrol-d);color:#b9d3d9;padding:20px 0;font-size:13.5px}
 </section>
 <main class="wrap" id="app"></main>
 <div id="cmpbar" hidden role="status"></div>
-<footer><div class="wrap"><span id="fneg">Autoplaza</span> · Cuotas orientativas, no son una oferta de financiación. · <a href="#aviso-legal" style="color:#b9d3d9">Aviso legal</a> · <a href="#privacidad" style="color:#b9d3d9">Privacidad</a> · <a href="#cookies" style="color:#b9d3d9">Cookies</a> · <a href="#admin" style="color:#b9d3d9">Acceso vendedor</a></div></footer>
+<footer><div class="wrap"><span id="fneg">Vicam-GO</span> · Cuotas orientativas, no son una oferta de financiación. · <a href="#aviso-legal" style="color:#cfcfd3">Aviso legal</a> · <a href="#privacidad" style="color:#cfcfd3">Privacidad</a> · <a href="#cookies" style="color:#cfcfd3">Cookies</a> · <a href="#admin" style="color:#cfcfd3">Acceso vendedor</a></div></footer>
 
 <script src="supabase.min.js"></script>
 <script>
@@ -210,7 +209,7 @@ const D0={estado:'disponible',eq:[],cc:0,cil:0,par:0,cons:0,co2:0,trac:'Delanter
 const norm=c=>({...D0,...c});
 const clean=o=>JSON.parse(JSON.stringify(o));
 let CARS=SEED.map(norm);
-let DB=null,IS_ADMIN=false,CAN_WRITE=false,CONSULTAS=[],DB_IDS=new Set(),NEG={nombre:'Autoplaza',telefono:'',email:''};
+let DB=null,IS_ADMIN=false,CAN_WRITE=false,CONSULTAS=[],DB_IDS=new Set(),NEG={nombre:'Vicam-GO',telefono:'',email:''};
 const SB_URL='https://qiakhiakutjnsybrergb.supabase.co',SB_KEY='sb_publishable_Q_zNphEUVkFD5cA4vcy0Vg_i2Epg72a';
 let sb=null,SESSION=null;
 async function enviar(tipo,datos){if(!sb)return false;if(((document.getElementById("x-web")||{}).value||(document.getElementById("s-web")||{}).value))return true;try{const d=clean(datos);const{error}=await sb.from('consultas').insert({tipo,datos:d,nombre:String(d.nombre||'').slice(0,120)||null,telefono:String(d.telefono||'').slice(0,30)||null,email:String(d.correo||d.email||'').slice(0,160)||null});return !error}catch(e){return false}}
@@ -250,8 +249,8 @@ function gal(c){const f=(c.fotos||[]).filter(okImg);if(!f.length)return art(c);
 function wa(c){return 'https://wa.me/?text='+encodeURIComponent(c.marca+' '+c.modelo+' '+c.version+', '+c.anio+', '+km(c.km)+', '+eur(c.precio)+'\n'+location.href.split('#')[0]+'#coche-'+c.id)}
 function waNeg(c){return NEG.telefono?'https://wa.me/'+String(NEG.telefono).replace(/\D/g,'')+'?text='+encodeURIComponent('Hola, me interesa el '+c.marca+' '+c.modelo+' '+c.version+' ('+eur(c.precio)+').'):''}
 function art(c){const f=(c.fotos||[]).filter(okImg);if(f.length)return '<img class="foto" src="'+esc(f[0])+'" alt="'+esc(c.marca+' '+c.modelo)+'" loading="lazy">';const[b,w]=BODY[c.carroc];const dark=shade(c.color,-.25);
- return `<svg viewBox="0 0 400 200" role="img" aria-label="${esc(c.marca+' '+c.modelo)} (ilustración de ejemplo)"><defs><linearGradient id="bg${c.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f7"/><stop offset="1" stop-color="#d5dfdd"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${c.id})"/><ellipse cx="205" cy="176" rx="165" ry="9" fill="#14222b" opacity=".16"/><path d="${b}" fill="${c.color}" stroke="${dark}" stroke-width="2"/><path d="${w}" fill="#cfe3ea" stroke="${dark}" stroke-width="1.5"/><path d="M200 66 V98" stroke="${dark}" stroke-width="2"/><rect x="36" y="124" width="14" height="7" rx="2" fill="#ffd96a"/><rect x="358" y="122" width="12" height="7" rx="2" fill="#e04a3f"/><g><circle cx="108" cy="148" r="29" fill="#14222b"/><circle cx="108" cy="148" r="15" fill="#c9d3d6"/><circle cx="108" cy="148" r="5" fill="#14222b"/><circle cx="305" cy="148" r="29" fill="#14222b"/><circle cx="305" cy="148" r="15" fill="#c9d3d6"/><circle cx="305" cy="148" r="5" fill="#14222b"/></g></svg>`}
-const heart='<svg viewBox="0 0 24 24" fill="none" stroke="#14222b" stroke-width="2"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>';
+ return `<svg viewBox="0 0 400 200" role="img" aria-label="${esc(c.marca+' '+c.modelo)} (ilustración de ejemplo)"><defs><linearGradient id="bg${c.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f7"/><stop offset="1" stop-color="#d5dfdd"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${c.id})"/><ellipse cx="205" cy="176" rx="165" ry="9" fill="#151517" opacity=".16"/><path d="${b}" fill="${c.color}" stroke="${dark}" stroke-width="2"/><path d="${w}" fill="#cfe3ea" stroke="${dark}" stroke-width="1.5"/><path d="M200 66 V98" stroke="${dark}" stroke-width="2"/><rect x="36" y="124" width="14" height="7" rx="2" fill="#ffd96a"/><rect x="358" y="122" width="12" height="7" rx="2" fill="#e04a3f"/><g><circle cx="108" cy="148" r="29" fill="#151517"/><circle cx="108" cy="148" r="15" fill="#c9d3d6"/><circle cx="108" cy="148" r="5" fill="#151517"/><circle cx="305" cy="148" r="29" fill="#151517"/><circle cx="305" cy="148" r="15" fill="#c9d3d6"/><circle cx="305" cy="148" r="5" fill="#151517"/></g></svg>`}
+const heart='<svg viewBox="0 0 24 24" fill="none" stroke="#151517" stroke-width="2"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>';
 
 /* ---------- Listado ---------- */
 function filtered(){
@@ -610,7 +609,7 @@ function lgHtml(){
    ?(LG.paso===0?`<div class="field"><label for="lg-tel">Teléfono con prefijo</label><input id="lg-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="+34600111222" value="${esc(LG.tel)}"></div><button class="btn block" type="button" data-lgsms>Enviarme un código por SMS</button>`
     :`<div class="field"><label for="lg-cod">Código recibido en ${esc(LG.tel)}</label><input id="lg-cod" type="text" inputmode="numeric" autocomplete="one-time-code"></div><button class="btn block" type="button" data-lgverify>Verificar código</button>`)
    :`<p style="color:var(--muted)">El acceso con teléfono aún no está activado.</p>`);
- return `<h2 id="lgtit" style="font-size:22px">Entrar en Autoplaza</h2><p class="lgs">Guarda tus favoritos y consulta tus coches. El vendedor entra por aquí.</p>
+ return `<h2 id="lgtit" style="font-size:22px">Entrar en Vicam-GO</h2><p class="lgs">Guarda tus favoritos y consulta tus coches. El vendedor entra por aquí.</p>
  ${pb('google','Continuar con Google')}${pb('facebook','Continuar con Facebook')}${pb('apple','Continuar con Apple')}
  <div class="lgsep"><span>o con</span></div>
  <div class="chips" style="margin-bottom:12px"><button type="button" class="chip" data-lgtab="correo" aria-pressed="${LG.tab==='correo'}">Correo</button><button type="button" class="chip" data-lgtab="telefono" aria-pressed="${LG.tab==='telefono'}">Teléfono</button></div>
@@ -652,8 +651,8 @@ document.addEventListener('click',async e=>{
 
 /* ---------- Base de datos (Supabase) ---------- */
 function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&app.contains(a))return;render(true)}
-function applyNeg(){const b=document.getElementById('bname');if(b)b.textContent=NEG.nombre||'Autoplaza';
- const f=document.getElementById('fneg');if(f)f.textContent=(NEG.nombre||'Autoplaza')+(NEG.telefono?' · WhatsApp +'+NEG.telefono:'')+(NEG.email?' · '+NEG.email:'')}
+function applyNeg(){const b=document.getElementById('bname');if(b)b.textContent=NEG.nombre||'Vicam-GO';
+ const f=document.getElementById('fneg');if(f)f.textContent=(NEG.nombre||'Vicam-GO')+(NEG.telefono?' · WhatsApp +'+NEG.telefono:'')+(NEG.email?' · '+NEG.email:'')}
 async function cargarAdmin(){if(!IS_ADMIN)return;
  const[c,cl,v]=await Promise.all([sb.from('consultas').select('*').order('creada',{ascending:false}).limit(300),sb.from('clientes').select('*').order('creado',{ascending:false}).limit(2000),sb.from('ventas').select('*').order('fecha',{ascending:false}).limit(2000)]);
  CONSULTAS=(c.data||[]).map(r=>({...r.datos,tipo:r.tipo,fecha:r.creada,nombre:r.nombre||(r.datos&&r.datos.nombre),telefono:r.telefono||(r.datos&&r.datos.telefono),email:r.email||(r.datos&&(r.datos.correo||r.datos.email)),consentimiento:r.consentimiento,_id:r.id}));
@@ -719,7 +718,7 @@ function parseItv(raw){const t=ocrNorm(raw),o={};
  return o}
 function ponerCampo(id,v){const el=document.getElementById('a-'+id);if(!el||v==null||v==='')return false;
  if(el.tagName==='SELECT'){const op=[...el.options].find(x=>x.value===String(v)||x.text===String(v));if(!op)return false;el.value=op.value}else el.value=v;
- el.style.outline='2px solid #f2a900';return true}
+ el.style.outline='2px solid #C9A24A';return true}
 async function leerDocumentos(){if(OCR.busy)return;
  const est=document.getElementById('ocr-est'),f1=(document.getElementById('a-doc-ficha').files||[])[0],f2=(document.getElementById('a-doc-itv').files||[])[0];
  const say=t=>{if(est)est.textContent=t};
@@ -773,7 +772,7 @@ function viewLegal(h){const d=legalDatos();let t,body;
  <p>La web no usa cookies de analítica, publicidad ni seguimiento, y las tipografías se sirven desde la propia web, sin enviar tu dirección IP a terceros. Si en el futuro se añaden, se pedirá tu consentimiento antes, con la opción de rechazar.</p>
  <p>Puedes borrar estos datos desde los ajustes de tu navegador.</p>`}
  return `<div class="page" style="max-width:860px"><h1>${t}</h1><p style="color:var(--muted);font-size:13.5px">Modelo basado en la normativa citada. No sustituye el asesoramiento de un abogado. Los datos marcados en amarillo los completa el titular.</p>${body}</div>`}
-function legalNota(){return '<p class="lgs" style="margin:8px 0">Responsable: '+esc(NEG.razon||NEG.nombre||'Autoplaza')+'. Usamos tus datos para contestarte. Base: tu petición. Más información y derechos en la <a href="#privacidad">política de privacidad</a>.</p>'}
+function legalNota(){return '<p class="lgs" style="margin:8px 0">Responsable: '+esc(NEG.razon||NEG.nombre||'Vicam-GO')+'. Usamos tus datos para contestarte. Base: tu petición. Más información y derechos en la <a href="#privacidad">política de privacidad</a>.</p>'}
 /* ---------- Croquis de daños y desgastes (el vendedor marca, el cliente ve) ---------- */
 const DANO_TIPOS=[['rayon','Rayón','#e0a800'],['golpe','Golpe o abolladura','#d9480f'],['pintura','Desconchón de pintura','#7048e8'],['oxido','Óxido','#8a4b12'],['cristal','Cristal picado o roto','#1c7ed6'],['desgaste','Desgaste (llanta, neumático, interior)','#2b8a3e'],['otro','Otro','#495057']];
 const dTipo=k=>DANO_TIPOS.find(t=>t[0]===k)||DANO_TIPOS[6];
