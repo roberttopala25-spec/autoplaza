@@ -731,7 +731,7 @@ async function cargarAdmin(){if(!IS_ADMIN)return;
 async function cargar(){
  const{data,error}=await sb.from('coches').select('id,estado,data').order('id');
  if(!error&&data){DB_IDS=new Set(data.map(r=>r.id));CARS=data.length?data.map(r=>norm({...r.data,id:r.id,estado:r.estado})):SEED.map(norm);
-  if(data.length){const dm=new Map(SEED.map(x=>[x.id,x]));CARS=CARS.map(c=>{const x=dm.get(c.id);return x&&(x.fotoDemo||x.fotosDemo)&&!(c.fotos&&c.fotos.length)?{...c,fotoDemo:x.fotoDemo,fotosDemo:x.fotosDemo}:c});
+  if(data.length){const dm=new Map(SEED.map(x=>[x.id,x]));CARS=CARS.map(c=>{const x=dm.get(c.id);return x&&(x.fotoDemo||x.fotosDemo)&&!(c.fotos&&c.fotos.length)?{...c,fotoDemo:x.fotoDemo,fotosDemo:x.fotosDemo,fotoNota:x.fotoNota,danos:(c.danos&&c.danos.length)?c.danos:x.danos}:c});
    CARS.push(...SEED.filter(x=>x.fotosDemo&&!DB_IDS.has(x.id)&&!CARS.some(c=>c.id===x.id)).map(norm))}}
  const cf=await sb.from('config').select('valor').eq('clave','negocio').maybeSingle();if(cf.data&&cf.data.valor){NEG={...NEG,...cf.data.valor};applyNeg()}
  const db=document.getElementById('demobar');if(db)db.hidden=DB_IDS.size>0;
