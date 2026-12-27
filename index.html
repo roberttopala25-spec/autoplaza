@@ -30,7 +30,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 header{background:var(--petrol-d);color:#fff;position:sticky;top:0;z-index:10}
 header .wrap{display:flex;align-items:center;gap:16px;height:60px}
 .logo{font:800 22px var(--f-display);letter-spacing:-.02em;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
-.logo img{height:34px;width:auto}.go{color:var(--signal)}
+.logo img{height:34px;width:auto}.go{color:var(--signal)}.catd{color:var(--muted);margin:0 0 10px}.contgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:860px){.contgrid{grid-template-columns:1fr}}.logo{white-space:nowrap}header .wrap{height:auto;padding-top:8px;padding-bottom:6px;flex-wrap:wrap;row-gap:4px}.hsearch{flex:1;max-width:340px;margin-left:14px}header nav{order:3;width:100%;margin-left:-10px}.hsearch input{width:100%;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px}.hsearch input::placeholder{color:#a9a9ae}.hsearch input:focus{outline:2px solid #C9A24A;background:rgba(255,255,255,.14)}nav a{padding:8px 10px;font-size:14px}.trgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}@media(max-width:860px){.hsearch{margin-left:0;max-width:none;width:100%}header nav{margin-left:0}}.ckov{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(10,10,12,.58);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);animation:ckfade .4s ease-out}.ckcard{width:min(94vw,540px);max-height:92vh;overflow:auto;background:#fff;border-radius:26px;padding:28px 28px 24px;box-shadow:0 40px 100px rgba(0,0,0,.5);animation:ckin .55s cubic-bezier(.2,.9,.1,1.04)}.ckcard img{height:42px;width:auto;display:block;margin:0 auto 14px;border:0;border-radius:0}.ckcard h2{margin:0 0 10px;font-size:22px;text-align:center}.ckcard p{margin:0 0 10px;line-height:1.5}.ckbtn{display:flex;flex-direction:column;gap:10px;margin-top:16px}.ckdet{margin-top:14px;padding-top:12px;border-top:1px solid #e5e5e7;font-size:14px;color:var(--muted)}@keyframes ckfade{from{opacity:0}to{opacity:1}}@keyframes ckin{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.ckov,.ckcard{animation:none}}
 nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:#dcdcde;text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:500;font-size:15px}
 nav a:hover,nav a.on{background:rgba(255,255,255,.14);color:#fff}
@@ -149,12 +149,17 @@ footer{background:var(--petrol-d);color:#cfcfd3;padding:20px 0;font-size:13.5px}
     <a class="logo" href="#coches" aria-label="Vicam-GO, inicio"><img src="marca.svg" alt="" width="40" height="33">
       <span id="bname">Vicam-<span class="go">GO</span></span>
     </a>
+    <form class="hsearch" role="search"><input type="search" id="hq" placeholder="Buscar marca o modelo" aria-label="Buscar coches" autocomplete="off"></form>
     <nav aria-label="Principal">
-      <a href="#coches" data-nav="coches">Comprar</a>
-      <a href="#vender" data-nav="vender">Vender mi coche</a>
+      <a href="#nuevos" data-nav="nuevos">Coches nuevos</a>
+      <a href="#ocasion" data-nav="ocasion">Ocasión</a>
+      <a href="#segunda" data-nav="segunda">Segunda mano</a>
+      <a href="#vender" data-nav="vender">Vender</a>
       <a href="#favoritos" data-nav="favoritos">Favoritos<span class="badge-n" id="favn" hidden>0</span></a>
-      <a href="#importar" data-nav="importar">Importar y exportar</a>
-      <a href="#por-que" data-nav="por-que">Por qué así</a>
+      
+      <a href="#info" data-nav="info">Información</a>
+      <a href="#tramites" data-nav="tramites">Trámites y servicios</a>
+      <a href="#contacto" data-nav="contacto">Contacto</a>
       <a href="#admin" data-nav="admin" id="navadmin" hidden>Panel del vendedor</a>
       <button type="button" class="navbtn" id="navlogin" data-lgmode="entrar">Entrar</button>
     </nav>
@@ -170,7 +175,7 @@ footer{background:var(--petrol-d);color:#cfcfd3;padding:20px 0;font-size:13.5px}
 </section>
 <main class="wrap" id="app"></main>
 <div id="cmpbar" hidden role="status"></div>
-<footer><div class="wrap"><span id="fneg">Vicam-GO</span> · Cuotas orientativas, no son una oferta de financiación. · <a href="#aviso-legal" style="color:#cfcfd3">Aviso legal</a> · <a href="#privacidad" style="color:#cfcfd3">Privacidad</a> · <a href="#cookies" style="color:#cfcfd3">Cookies</a> · <a href="#admin" style="color:#cfcfd3">Acceso vendedor</a></div></footer>
+<footer><div class="wrap"><span id="fneg">Vicam-GO</span> · Cuotas orientativas, no son una oferta de financiación. · <a href="#aviso-legal" style="color:#cfcfd3">Aviso legal</a> · <a href="#privacidad" style="color:#cfcfd3">Privacidad</a> · <a href="#cookies" style="color:#cfcfd3">Cookies</a> · <a href="#admin" style="color:#cfcfd3">Acceso vendedor</a> · <a href="#" data-ckre style="color:#cfcfd3">Ajustes de cookies</a> · <a href="#importar" style="color:#cfcfd3">Importar y exportar</a> · <a href="#por-que" style="color:#cfcfd3">Por qué así</a></div></footer>
 
 <script src="supabase.min.js"></script>
 <script>
@@ -187,7 +192,9 @@ const SEED=[
  {id:9,marca:'Kia',modelo:'Sportage',version:'1.6 CRDi MHEV Drive',anio:2021,km:57600,precio:23800,ref:24100,comb:'Híbrido',dgt:'ECO',cambio:'Manual',cv:136,color:'#6b6f75',carroc:'suv',prov:'Alicante',gar:12,eq:['Pantalla 8"','Mantenimiento de carril','Cámara trasera','Sensores delanteros']},
  {id:10,marca:'Nissan',modelo:'Leaf',version:'40 kWh Acenta',anio:2020,km:44100,precio:15900,ref:17400,comb:'Eléctrico',dgt:'0',cambio:'Automático',cv:150,color:'#a8852b',carroc:'hatch',prov:'Madrid',gar:24,eq:['ProPILOT','Carga CHAdeMO','Climatizador','Cámara 360°']},
  {id:11,marca:'Ford',modelo:'Focus',version:'1.0 EcoBoost Trend 100 CV',anio:2017,km:112300,precio:9800,ref:9700,comb:'Gasolina',dgt:'B',cambio:'Manual',cv:100,color:'#4a4f55',carroc:'hatch',prov:'Valladolid',gar:12,eq:['Bluetooth','Aire acondicionado','Control de crucero']},
- {id:12,marca:'Peugeot',modelo:'3008',version:'1.2 PureTech GT Line 130 CV',anio:2020,km:63900,precio:21300,ref:20900,comb:'Gasolina',dgt:'C',cambio:'Automático',cv:130,color:'#f1f1f2',carroc:'suv',prov:'Barcelona',gar:12,eq:['i-Cockpit 3D','Techo solar','Cámara 360°','Asientos de cuero','Faros Full LED']}
+ {id:12,marca:'Peugeot',modelo:'3008',version:'1.2 PureTech GT Line 130 CV',anio:2020,km:63900,precio:21300,ref:20900,comb:'Gasolina',dgt:'C',cambio:'Automático',cv:130,color:'#f1f1f2',carroc:'suv',prov:'Barcelona',gar:12,eq:['i-Cockpit 3D','Techo solar','Cámara 360°','Asientos de cuero','Faros Full LED']},
+ {id:13,marca:'Dacia',modelo:'Sandero',version:'1.0 TCe Expression 90 CV',anio:2026,km:0,precio:13990,ref:14490,comb:'Gasolina',dgt:'C',cambio:'Manual',cv:90,color:'#2E3338',carroc:'hatch',prov:'Madrid',gar:36,tipo:'Nuevo',eq:['Pantalla 8"','Cámara trasera','Control de crucero']},
+ {id:14,marca:'Toyota',modelo:'Yaris Cross',version:'1.5 Hybrid Active',anio:2026,km:12,precio:27900,ref:28900,comb:'Híbrido',dgt:'ECO',cambio:'Automático',cv:116,color:'#C9A24A',carroc:'suv',prov:'Barcelona',gar:36,tipo:'Nuevo',eq:['Toyota Safety Sense','Pantalla 10,5"','Climatizador']},
 ];
 /* Ficha técnica de ejemplo (cc, cilindros, par Nm, consumo mixto, CO2 g/km, tracción, plazas, puertas, maletero L, 0-100 s, vmax km/h, depósito L o batería kWh, autonomía km). Valores aproximados, no oficiales. */
 const SPEC={
@@ -202,6 +209,8 @@ const SPEC={
  9:{cc:1598,cil:4,par:320,cons:5.6,co2:148,trac:'Delantera',plazas:5,puertas:5,mal:543,s100:11.4,vmax:185,dep:54},
  10:{cc:0,cil:0,par:320,cons:17.0,co2:0,trac:'Delantera',plazas:5,puertas:5,mal:435,s100:7.9,vmax:144,bat:40,aut:270},
  11:{cc:999,cil:3,par:170,cons:5.2,co2:120,trac:'Delantera',plazas:5,puertas:5,mal:375,s100:12.3,vmax:183,dep:47},
+ 13:{cc:999,cil:3,par:200,cons:5.7,co2:129,trac:'Delantera',plazas:5,puertas:5,mal:328,s100:11.6,vmax:177,dep:50},
+ 14:{cc:1490,cil:3,par:141,cons:4.7,co2:106,trac:'Delantera',plazas:5,puertas:5,mal:397,s100:11.2,vmax:170,dep:36},
  12:{cc:1199,cil:3,par:230,cons:5.9,co2:134,trac:'Delantera',plazas:5,puertas:5,mal:520,s100:10.8,vmax:188,dep:53}
 };
 SEED.forEach(c=>Object.assign(c,SPEC[c.id]));
@@ -209,6 +218,29 @@ const D0={estado:'disponible',eq:[],cc:0,cil:0,par:0,cons:0,co2:0,trac:'Delanter
 const norm=c=>({...D0,...c});
 const clean=o=>JSON.parse(JSON.stringify(o));
 let CARS=SEED.map(norm);
+const CATS={nuevos:'nuevo',ocasion:'ocasion',segunda:'segunda'},CATT={nuevo:'Coches nuevos',ocasion:'Coches de ocasión',segunda:'Coches de segunda mano'},CATD={nuevo:'Sin estrenar: 0 km o con muy pocos.',ocasion:'Hasta 4 años y 70.000 km.',segunda:'Más de 4 años o más de 70.000 km. El estado y los daños se declaran en cada ficha.'};let CAT='',SQ='';
+const catCoche=c=>{const t=String(c.tipo||'').toLowerCase();if(t==='nuevo')return 'nuevo';if(t==='ocasión'||t==='ocasion')return 'ocasion';if(t==='segunda mano')return 'segunda';const km=+c.km||0,edad=new Date().getFullYear()-(+c.anio||0);if(km<=100)return 'nuevo';return edad<=4&&km<=70000?'ocasion':'segunda'};
+function viewContact(){const n=NEG||{},tel=String(n.telefono||'').replace(/\D/g,'');
+ const li=(t,v)=>v?'<p style="margin:6px 0"><span style="color:var(--muted)">'+t+'</span><br>'+v+'</p>':'';
+ return `<div class="page"><h1>Contacto</h1><p style="color:var(--muted)">Cuéntanos qué buscas y te contestamos lo antes posible.</p>
+ <div class="contgrid"><form id="c-form" novalidate>
+  <div class="row2"><div class="field"><label for="c-nom">Nombre</label><input id="c-nom" type="text" autocomplete="name"></div><div class="field"><label for="c-tel">Teléfono</label><input id="c-tel" type="tel" autocomplete="tel" placeholder="600 000 000"></div></div>
+  <div class="field"><label for="c-mail">Correo (opcional)</label><input id="c-mail" type="email" autocomplete="email"></div>
+  <div class="field"><label for="c-motivo">Me interesa</label><select id="c-motivo"><option>Un coche nuevo</option><option>Un coche de ocasión</option><option>Un coche de segunda mano</option><option>Vender mi coche</option><option>Otra consulta</option></select></div>
+  <div class="field"><label for="c-texto">Mensaje</label><textarea id="c-texto" rows="4"></textarea></div>
+  ${legalNota()}
+  <input type="text" id="x-web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
+  <button class="btn" type="submit">Enviar</button><div id="c-msg" role="status"></div></form>
+ <aside class="panel"><h2 style="font-size:18px;margin:0 0 8px">${esc(n.nombre||'Vicam-GO')}</h2>
+  ${li('Razón social',esc(n.razon||''))}${li('CIF',esc(n.nif||''))}${li('Dirección',esc(n.direccion||''))}
+  ${tel?li('Teléfono','<a href="tel:+'+tel+'">+'+tel+'</a>'):''}${n.email?li('Correo','<a href="mailto:'+esc(n.email)+'">'+esc(n.email)+'</a>'):''}
+  ${tel?'<a class="btn block" style="margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/'+tel+'?text='+encodeURIComponent('Hola, quería información sobre un coche.')+'">Escribir por WhatsApp</a>':''}</aside></div></div>`}
+function bindContact(){document.getElementById('c-form').onsubmit=async e=>{e.preventDefault();
+ const g=i=>document.getElementById(i).value.trim(),m=document.getElementById('c-msg');
+ if(!g('c-nom')||g('c-tel').replace(/\D/g,'').length<9){m.className='';m.style.cssText='color:var(--bad);margin-top:8px';m.textContent='Escribe tu nombre y un teléfono de 9 cifras.';return}
+ m.style.cssText='margin-top:8px';
+ const ok=await enviar('Contacto',{motivo:g('c-motivo'),nombre:g('c-nom'),telefono:g('c-tel'),correo:g('c-mail'),mensaje:g('c-texto')});
+ m.textContent=ok?'Recibido. Te contestamos lo antes posible.':'No se pudo enviar. Escríbenos por WhatsApp o llámanos.';if(ok)e.target.reset()}}
 const goHtml=n=>{n=String(n||"");const m=n.match(/^(.*?)(go)$/i);const e=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));return m?e(m[1])+'<span class="go">'+e(m[2])+"</span>":e(n)};
 let DB=null,IS_ADMIN=false,CAN_WRITE=false,CONSULTAS=[],DB_IDS=new Set(),NEG={nombre:'Vicam-GO',telefono:'',email:''};
 const SB_URL='https://qiakhiakutjnsybrergb.supabase.co',SB_KEY='sb_publishable_Q_zNphEUVkFD5cA4vcy0Vg_i2Epg72a';
@@ -270,7 +302,7 @@ function card(c){const[dc,dt]=DGT[c.dgt];const[dk,dx]=deal(c);const on=favs.incl
 function sel(id,label,opts,val){return `<div class="field"><label for="${id}">${label}</label><select id="${id}"><option value="">Todos</option>${opts.map(o=>`<option ${o==val?'selected':''}>${o}</option>`).join('')}</select></div>`}
 function viewList(onlyFav){
  const marcas=[...new Set(CARS.map(c=>c.marca))].sort(),combs=[...new Set(CARS.map(c=>c.comb))].sort();
- const list=onlyFav?CARS.filter(c=>favs.includes(c.id)):filtered();
+ const list=onlyFav?CARS.filter(c=>favs.includes(c.id)):filtered().filter(c=>!CAT||catCoche(c)===CAT).filter(c=>!SQ||(c.marca+' '+c.modelo+' '+c.version+' '+c.comb).toLowerCase().includes(SQ));
  const cnt=list.length;
  const filtersHtml=onlyFav?'':`<aside class="filters"><details id="fdet" open><summary style="display:none"></summary><h2>Filtrar</h2>
   ${sel('f-marca','Marca',marcas,F.marca)}${sel('f-comb','Combustible',combs,F.comb)}
@@ -283,7 +315,7 @@ function viewList(onlyFav){
   <button class="btn sec block" id="f-save" type="button" style="margin-bottom:8px">Guardar esta búsqueda</button>
   <button class="btn sec block" id="f-reset" type="button">Borrar filtros</button></details></aside>`;
  const savedHtml=()=>saved.length?`<div class="panel" style="margin-bottom:16px"><h2 style="font-size:20px">Búsquedas guardadas</h2><p style="color:var(--muted);margin:4px 0 8px">Guardadas en este navegador. Los avisos por correo se activan al conectar un servicio de envío.</p>${saved.map(s=>`<div class="srow"><span>${esc(s.txt)}</span><button class="btn sec" type="button" data-apply="${s.id}">Ver</button><button class="btn sec" type="button" data-delbusq="${s.id}" aria-label="Borrar búsqueda">Borrar</button></div>`).join('')}</div>`:'';
- return `<div class="${onlyFav?'':'layout'}">${filtersHtml}<section>${onlyFav?savedHtml():''}<div class="bar"><h1 style="font-size:24px">${onlyFav?'Tus favoritos':'Coches de ocasión'}</h1><span class="count" role="status">${cnt} ${cnt==1?'coche':'coches'}</span>
+ return `<div class="${onlyFav?'':'layout'}">${filtersHtml}<section>${onlyFav?savedHtml():''}${CAT?`<p class="catd">${CATD[CAT]}</p>`:''}<div class="bar"><h1 style="font-size:24px">${onlyFav?'Tus favoritos':(CAT?CATT[CAT]:'Todos los coches')+(SQ?' · «'+esc(SQ)+'»':'')}</h1><span class="count" role="status">${cnt} ${cnt==1?'coche':'coches'}</span>
  ${onlyFav?'':`<label for="f-orden" class="sr" style="position:absolute;left:-9999px">Ordenar</label><select id="f-orden"><option value="precio-asc">Precio: menor a mayor</option><option value="precio-desc">Precio: mayor a menor</option><option value="anio-desc">Más nuevos</option><option value="km-asc">Menos km</option></select>`}</div>
  ${cnt?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty"><b>${onlyFav?'Aún no has guardado ningún coche.':'Ningún coche cumple esos filtros.'}</b><p>${onlyFav?'Pulsa el corazón de una tarjeta para guardarlo aquí.':'Sube el precio máximo o borra algún filtro.'}</p>${onlyFav?'<a class="btn" href="#coches">Ver coches</a>':''}</div>`}</section></div>`}
 
@@ -429,7 +461,7 @@ const FIELDS=[['marca','Marca','t'],['modelo','Modelo','t'],['version','Versión
  ['cv','Potencia (CV)','n'],['cc','Cilindrada (cc, 0 si eléctrico)','n'],['cil','Cilindros','n'],['par','Par (Nm)','n'],['cons','Consumo mixto WLTP','n'],['co2','CO₂ (g/km)','n'],
  ['trac','Tracción','s',['Delantera','Trasera','Total']],['plazas','Plazas','n'],['puertas','Puertas','n'],['mal','Maletero (L)','n'],['s100','0 a 100 km/h (s)','n'],['vmax','Velocidad máxima (km/h)','n'],
  ['dep','Depósito (L)','n'],['bat','Batería (kWh)','n'],['aut','Autonomía (km)','n'],['carroc','Carrocería del dibujo','s',['hatch','sedan','suv']],['color','Color del dibujo','c'],
- ['prov','Provincia','t'],['gar','Garantía (meses)','n'],['estado','Estado','s',['disponible','reservado','vendido']],['prop','Propietarios','n'],['itv','ITV hasta (MM/AAAA)','t'],['mant','Mantenimiento','t'],['eq','Equipamiento (separado por comas)','e']];
+ ['tipo','Tipo de coche (Automático lo decide por año y km)','s',['Automático','Nuevo','Ocasión','Segunda mano']],['prov','Provincia','t'],['gar','Garantía (meses)','n'],['estado','Estado','s',['disponible','reservado','vendido']],['prop','Propietarios','n'],['itv','ITV hasta (MM/AAAA)','t'],['mant','Mantenimiento','t'],['eq','Equipamiento (separado por comas)','e']];
 function viewAdmin(){
  if(!sb)return `<div class="page"><h1>Panel del vendedor</h1><p>No se pudo conectar con la base de datos. Recarga la página.</p></div>`;
  if(!SESSION)return `<div class="page"><h1>Panel del vendedor</h1><p>Entra con tu cuenta para continuar.</p><button class="btn" type="button" data-login>Entrar</button></div>`;
@@ -620,7 +652,7 @@ function lgHtml(){
 function lgRender(){const b=document.getElementById('lgbody');if(b)b.innerHTML=lgHtml()}
 function abrirLogin(){LG.msg='';LG.paso=0;document.getElementById('lg').hidden=false;lgRender();setTimeout(()=>{const f=document.querySelector('#lg input,#lg button:not([disabled])');if(f)f.focus()},30)}
 function cerrarLogin(){document.getElementById('lg').hidden=true}
-function updNav(){const b=document.getElementById('navlogin');if(!b)return;b.textContent=SESSION?'Salir':'Entrar';b.dataset.lgmode=SESSION?'salir':'entrar'}
+function updNav(){const b=document.getElementById('navlogin');if(!b)return;b.textContent=SESSION?'Salir':'Acceder';b.dataset.lgmode=SESSION?'salir':'entrar'}
 async function asegurarCliente(){try{if(!SESSION||IS_ADMIN)return;const u=SESSION.user,m=u.user_metadata||{};
  const r=await sb.from('clientes').select('id').eq('user_id',u.id).maybeSingle();if(r.data)return;
  await sb.from('clientes').insert({user_id:u.id,nombre:m.full_name||m.name||'',email:u.email||null,telefono:u.phone||null,origen:'login',estado:'nuevo'})}catch(e){}}
@@ -667,7 +699,7 @@ async function cargar(){
  softRender()}
 async function refreshAuth(){const{data}=await sb.auth.getSession();SESSION=data.session;IS_ADMIN=false;
  if(SESSION){const r=await sb.from('admins').select('user_id').maybeSingle();IS_ADMIN=!!(r.data)}
- document.getElementById('navadmin').hidden=!IS_ADMIN}
+ AUTH_READY=true;document.getElementById('navadmin').hidden=!IS_ADMIN}
 async function initDb(){
  try{if(!window.supabase)return;sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true}});DB=sb;
   sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED')setTimeout(afterAuth,0)});
@@ -879,15 +911,107 @@ function bindGiro(c){const g=document.getElementById('giro');if(!g)return;const 
 function giroEditor(c){const f=(c&&c.giro||[]).filter(okImg);
  return `<div class="field"><label for="a-giro">Vista 360°: de 12 a 24 fotos dando la vuelta al coche, empezando por el frontal y en sentido horario. Nómbralas en orden (01, 02, 03…)</label><input id="a-giro" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
   ${f.length?`<div style="margin-bottom:8px;font-size:13px">${f.length} fotos de giro guardadas. ${f.map(u=>`<label style="margin-right:8px"><input type="checkbox" data-aquitar value="${esc(u)}"> Quitar ${f.indexOf(u)+1}</label>`).join('')}</div>`:''}`}
+/* ---------- Información, trámites, buscador y aviso de cookies ---------- */
+function viewInfo(){const a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+ return `<div class="page"><h1>Pruebas e información</h1><p style="color:var(--muted)">Lo que conviene saber antes de comprar. Cada dato lleva su fuente.</p>
+ <h2>Etiqueta ambiental de la DGT</h2>
+ <div class="tw"><table class="why"><thead><tr><th>Etiqueta</th><th>Qué vehículos la llevan</th></tr></thead><tbody>
+ <tr><td><b>0</b> (azul)</td><td>Eléctricos de batería, eléctricos de autonomía extendida, híbridos enchufables con al menos 40 km de autonomía eléctrica y pila de combustible.</td></tr>
+ <tr><td><b>ECO</b> (azul y verde)</td><td>Híbridos no enchufables, híbridos enchufables con menos autonomía y vehículos de gas (GNC, GNL) o GLP.</td></tr>
+ <tr><td><b>C</b> (verde)</td><td>Gasolina matriculados desde enero de 2006 y diésel desde septiembre de 2015.</td></tr>
+ <tr><td><b>B</b> (amarilla)</td><td>Gasolina desde 2001 y diésel desde 2006, sin llegar a los requisitos de la C.</td></tr>
+ </tbody></table></div>
+ <p style="color:var(--muted)">Las restricciones las fija cada ayuntamiento. La etiqueta exacta de un coche se comprueba con su matrícula en ${a('https://www.dgt.es/nuestros-servicios/tu-vehiculo/tus-vehiculos/distintivo-ambiental/index.html','dgt.es')}. Fuentes: ${a('https://administracion.gob.es/pag_Home/Tu-espacio-europeo/derechos-obligaciones/ciudadanos/vehiculos/normas-trafico-viales/distintivos-emisiones','administracion.gob.es')} y ${a('https://www.comunidad.madrid/node/73592','Comunidad de Madrid')}.</p>
+ <h2>Garantía legal</h2>
+ <p>Si compras a un profesional, la garantía legal es obligatoria. En un coche de segunda mano, las partes pueden pactar un plazo menor que el general, pero nunca inferior a un año desde la entrega (arts. 120 y 121 del ${a('https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555','texto refundido de la Ley General para la Defensa de los Consumidores')}). Esa garantía no vale entre particulares. Guía: ${a('https://www.comunidad.madrid/servicios/consumo/coches-segunda-mano-compras-garantia','Comunidad de Madrid, coches de segunda mano')}.</p>
+ <h2>Antes de decidir</h2>
+ <ol><li>Mira el historial de la ficha: propietarios, cargas y embargos, ITV y libro de revisiones.</li><li>Revisa el estado de la carrocería: el croquis marca cada daño y su foto.</li><li>Pide una prueba de conducción y compara hasta 3 coches.</li></ol>
+ <p><a class="btn" href="#contacto">Pedir una prueba</a></p></div>`}
+function viewTramites(){const c=(t,p,l)=>`<div class="panel"><h2 style="font-size:17px;margin:0 0 6px">${t}</h2><p style="margin:0 0 10px;color:var(--muted)">${p}</p>${l}</div>`;
+ return `<div class="page"><h1>Trámites y servicios</h1><p style="color:var(--muted)">Todo lo que rodea a la compra, en un solo sitio.</p>
+ <div class="trgrid">
+ ${c('Vender tu coche','Cuéntanos marca, modelo, año y kilómetros y te damos una tasación sin compromiso.','<a class="btn" href="#vender">Pedir tasación</a>')}
+ ${c('Financiación','Calcula la cuota orientativa en la ficha de cada coche. No es una oferta de financiación.','<a class="btn sec" href="#ocasion">Ver coches</a>')}
+ ${c('Entrega a domicilio','Al pedir información de un coche puedes marcar que quieres la entrega a domicilio.','<a class="btn sec" href="#contacto">Consultar</a>')}
+ ${c('Garantía','Los meses de garantía se ven en cada tarjeta. Aquí explicamos qué cubre la ley.','<a class="btn sec" href="#info">Leer más</a>')}
+ ${c('Cambio de titularidad','Tras la compra, el coche se pone a tu nombre en la DGT. Pregúntanos qué documentos preparar.','<a class="btn sec" href="#contacto">Preguntar</a>')}
+ ${c('Informe de la DGT','Consulta titularidad, cargas y datos del vehículo en la sede electrónica de la DGT.','<a class="btn sec" target="_blank" rel="noopener" href="https://sede.dgt.gob.es">Abrir sede DGT</a>')}
+ </div></div>`}
+(function(){
+ const K='vg_cookies';let inert=[];
+ const get=()=>{try{return localStorage.getItem(K)}catch(e){return null}};
+ const set=v=>{try{localStorage.setItem(K,v)}catch(e){}};
+ function abrirCk(){if(document.querySelector('.ckov'))return;const prev=document.activeElement;
+  const ov=document.createElement('div');ov.className='ckov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','cktit');
+  ov.innerHTML=`<div class="ckcard"><img src="marca.svg" alt="" height="42"><h2 id="cktit">Tu privacidad en Vicam-GO</h2>
+  <p>Esta web guarda en tu navegador solo lo imprescindible para funcionar: tus favoritos, el comparador, las búsquedas guardadas y tu sesión si entras. No usa cookies de publicidad ni de analítica de terceros.</p>
+  <p>Elige una opción para seguir. Puedes cambiarla cuando quieras desde «Ajustes de cookies», al pie de la página.</p>
+  <div class="ckbtn"><button class="btn block" type="button" data-ck="si">Aceptar y cerrar</button><button class="btn block" type="button" data-ck="no">Rechazar</button><button class="btn sec block" type="button" data-ck="mas" aria-expanded="false">Más información</button></div>
+  <div class="ckdet" hidden><p><b>Necesario (siempre activo):</b> favoritos, comparador, búsquedas guardadas, inicio de sesión y tu elección sobre este aviso.</p><p><b>Publicidad, analítica y seguimiento:</b> no se usan. Si rechazas, la web funciona igual.</p><p>Base: art. 22.2 de la Ley 34/2002 (LSSI-CE), que exime el almacenamiento técnico necesario, y el RGPD. La política completa está en el pie de página.</p></div></div>`;
+  document.body.appendChild(ov);document.body.classList.add('dkopen');
+  inert=[...document.body.children].filter(n=>n!==ov&&n.tagName!=='SCRIPT');inert.forEach(n=>n.inert=true);
+  const card=ov.firstChild,btns=[...ov.querySelectorAll('button')];btns[0].focus({preventScroll:true});
+  ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}else if(e.key==='Tab'){const i=btns.indexOf(document.activeElement);e.preventDefault();btns[(i+(e.shiftKey?-1:1)+btns.length)%btns.length].focus()}},true);
+  ov.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const v=b.dataset.ck;
+   if(v==='mas'){const d=ov.querySelector('.ckdet'),o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o));b.textContent=o?'Menos información':'Más información';return}
+   set(v);const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const fin=()=>{ov.remove();inert.forEach(n=>n.inert=false);inert=[];document.body.classList.remove('dkopen');if(prev&&prev.isConnected&&prev.focus)prev.focus({preventScroll:true})};
+   if(reduce)return fin();
+   ov.animate([{opacity:1},{opacity:0}],{duration:320,fill:'forwards'});card.animate([{transform:'none',opacity:1},{transform:'translateY(18px) scale(.96)',opacity:0}],{duration:320,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished.then(fin).catch(fin)});
+ }
+ document.addEventListener('click',e=>{if(e.target.closest('[data-ckre]')){e.preventDefault();abrirCk()}});
+ document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('.hsearch');if(!f)return;e.preventDefault();SQ=document.getElementById('hq').value.trim().toLowerCase();
+  if(location.hash==='#coches'||location.hash==='')render();else location.hash='#coches'});
+ if(!get())setTimeout(abrirCk,200);
+})();
+
+/* ---------- Registro obligatorio para ver un coche ---------- */
+let AUTH_READY=false;setTimeout(()=>{if(!AUTH_READY){AUTH_READY=true;if(/^#(coche-|comparar)/.test(location.hash))render(true)}},6000);
+function gateVista(){if(!window.supabase)return null;
+ if(!AUTH_READY)return{html:'<div class="page"><p style="color:var(--muted)">Comprobando tu sesión…</p></div>'};
+ if(!SESSION){try{sessionStorage.setItem('autoplaza-volver',location.hash)}catch(e){}return{html:viewGate()}}
+ const m=SESSION.user.user_metadata||{};if(IS_ADMIN||(m.nombre&&m.telefono))return null;
+ return{html:viewPerfil(),bind:bindPerfil}}
+function viewGate(){const n=(typeof NEG!=='undefined'&&NEG)||{};
+ return `<div class="page gate"><div class="panel" style="max-width:520px;margin:24px auto;text-align:center;padding:28px">
+ <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#C9A24A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+ <h1 style="font-size:24px;margin:10px 0 6px">Crea tu cuenta para ver este coche</h1>
+ <p style="color:var(--muted);margin:0 0 16px">Son 2 minutos: te registras, completas tus datos y ves la ficha, el estado de la carrocería y el historial.</p>
+ <button class="btn block" type="button" data-login>Crear cuenta o entrar</button>
+ <p style="font-size:13px;color:var(--muted);margin:14px 0 0">Responsable: ${esc(n.razon||'Vicam-GO')}. Finalidad: darte acceso y atender tus consultas. Derechos e información completa en la <a href="#privacidad">política de privacidad</a> (art. 13 RGPD).</p></div></div>`}
+function viewPerfil(){const u=SESSION.user,m=u.user_metadata||{};
+ return `<div class="page"><div class="panel" style="max-width:520px;margin:24px auto;padding:28px"><h1 style="font-size:24px;margin:0 0 6px">Un último paso</h1>
+ <p style="color:var(--muted);margin:0 0 14px">Completa tus datos para ver el coche. El vendedor los usa solo para atender tus consultas.</p>
+ <form id="pf-form" novalidate><div class="field"><label for="pf-nom">Nombre y apellidos</label><input id="pf-nom" type="text" autocomplete="name" value="${esc(m.nombre||m.full_name||m.name||'')}"></div>
+ <div class="field"><label for="pf-tel">Teléfono</label><input id="pf-tel" type="tel" autocomplete="tel" placeholder="600 000 000" value="${esc(u.phone||'')}"></div>
+ <div class="field"><label><input id="pf-ok" type="checkbox"> He leído la <a href="#privacidad">política de privacidad</a></label></div>
+ <button class="btn block" type="submit">Guardar y ver el coche</button><div id="pf-msg" role="status" style="margin-top:8px"></div></form></div></div>`}
+function bindPerfil(){document.getElementById('pf-form').onsubmit=async e=>{e.preventDefault();
+ const g=i=>document.getElementById(i).value.trim(),m=document.getElementById('pf-msg'),bad=t=>{m.style.color='var(--bad)';m.textContent=t};
+ if(g('pf-nom').length<3)return bad('Escribe tu nombre y apellidos.');
+ if(g('pf-tel').replace(/\D/g,'').length<9)return bad('Escribe un teléfono de 9 cifras.');
+ if(!document.getElementById('pf-ok').checked)return bad('Marca que has leído la política de privacidad.');
+ m.style.color='';m.textContent='Guardando…';
+ const{error}=await sb.auth.updateUser({data:{nombre:g('pf-nom'),telefono:g('pf-tel')}});
+ if(error)return bad('No se pudo guardar. Inténtalo de nuevo.');
+ try{await sb.from('clientes').update({nombre:g('pf-nom'),telefono:g('pf-tel')}).eq('user_id',SESSION.user.id)}catch(_){}
+ await refreshAuth();render(true)}}
+
 /* ---------- Router ---------- */
 const app=document.getElementById('app');
 function updFav(){const n=document.getElementById('favn');n.hidden=!favs.length;n.textContent=favs.length;store.set(KEYS.fav,favs)}
 function render(keep){
- const h=location.hash.slice(1)||'coches';let nav=h;
- if(h.startsWith('coche-')){app.innerHTML=viewCar(+h.slice(6));bindCar(+h.slice(6));nav='coches'}
+ const h=location.hash.slice(1)||'coches';let nav=h;CAT=CATS[h]||'';
+ const gate=(h.startsWith('coche-')||h==='comparar')?gateVista():null;
+ if(gate){app.innerHTML=gate.html;if(gate.bind)gate.bind();nav='coches'}
+ else if(h.startsWith('coche-')){app.innerHTML=viewCar(+h.slice(6));bindCar(+h.slice(6));nav='coches'}
  else if(h==='vender'){app.innerHTML=viewSell();bindSell()}
  else if(h==='favoritos'){app.innerHTML=viewList(true)}
  else if(h==='por-que'){app.innerHTML=viewWhy()}
+ else if(h==='info'){app.innerHTML=viewInfo()}
+ else if(h==='tramites'){app.innerHTML=viewTramites()}
+ else if(h==='contacto'){app.innerHTML=viewContact();bindContact()}
+ else if(CATS[h]){app.innerHTML=viewList(false);bindFilters()}
  else if(h==='importar'){app.innerHTML=viewImport()}
  else if(h==='comparar'){app.innerHTML=viewCompare();nav='coches'}
  else if(h==='admin'){app.innerHTML=viewAdmin()}
