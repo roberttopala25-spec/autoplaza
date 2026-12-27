@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vicam-GO | Coches de ocasión con garantía</title>
+<title>VICAMGO | Coches de ocasión con garantía</title>
 <meta name="description" content="Coches de ocasión con garantía, etiqueta DGT, informe de historial y financiación. Filtra por precio, combustible, potencia y consumo.">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Vicam-GO | Coches de ocasión con garantía">
+<meta property="og:title" content="VICAMGO | Coches de ocasión con garantía">
 <meta property="og:description" content="Mira nuestro stock: ficha técnica completa, etiqueta DGT, historial y cuota orientativa.">
 <meta property="og:image" content="https://roberttopala25-spec.github.io/autoplaza/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -146,8 +146,8 @@ footer{background:var(--petrol-d);color:#cfcfd3;padding:20px 0;font-size:13.5px}
 <body>
 <header>
   <div class="wrap">
-    <a class="logo" href="#coches" aria-label="Vicam-GO, inicio"><img src="marca.svg" alt="" width="53" height="34">
-      <span id="bname">Vicam-<span class="go">GO</span></span>
+    <a class="logo" href="#coches" aria-label="VICAMGO, inicio"><img src="marca.svg" alt="" width="53" height="34">
+      <span id="bname">VICAM<span class="go">GO</span></span>
     </a>
     <form class="hsearch" role="search"><input type="search" id="hq" placeholder="Buscar marca o modelo" aria-label="Buscar coches" autocomplete="off"></form>
     <nav aria-label="Principal">
@@ -175,26 +175,27 @@ footer{background:var(--petrol-d);color:#cfcfd3;padding:20px 0;font-size:13.5px}
 </section>
 <main class="wrap" id="app"></main>
 <div id="cmpbar" hidden role="status"></div>
-<footer><div class="wrap"><span id="fneg">Vicam-GO</span> · Cuotas orientativas, no son una oferta de financiación. · <a href="#aviso-legal" style="color:#cfcfd3">Aviso legal</a> · <a href="#privacidad" style="color:#cfcfd3">Privacidad</a> · <a href="#cookies" style="color:#cfcfd3">Cookies</a> · <a href="#admin" style="color:#cfcfd3">Acceso vendedor</a> · <a href="#" data-ckre style="color:#cfcfd3">Ajustes de cookies</a> · <a href="#importar" style="color:#cfcfd3">Importar y exportar</a> · <a href="#por-que" style="color:#cfcfd3">Por qué así</a></div></footer>
+<footer><div class="wrap"><span id="fneg">VICAMGO</span> · Cuotas orientativas, no son una oferta de financiación. · <a href="#aviso-legal" style="color:#cfcfd3">Aviso legal</a> · <a href="#privacidad" style="color:#cfcfd3">Privacidad</a> · <a href="#cookies" style="color:#cfcfd3">Cookies</a> · <a href="#admin" style="color:#cfcfd3">Acceso vendedor</a> · <a href="#" data-ckre style="color:#cfcfd3">Ajustes de cookies</a> · <a href="#importar" style="color:#cfcfd3">Importar y exportar</a> · <a href="#por-que" style="color:#cfcfd3">Por qué así</a></div></footer>
 
 <script src="supabase.min.js"></script>
 <script>
 /* ---------- Datos de ejemplo ---------- */
 const SEED=[
- {id:1,marca:'Seat',modelo:'León',version:'1.5 TSI FR 130 CV',anio:2020,km:68400,precio:16900,ref:17800,comb:'Gasolina',dgt:'C',cambio:'Manual',cv:130,color:'#111111',carroc:'hatch',prov:'Madrid',gar:12,eq:['Pantalla 10"','Cámara trasera','Control de crucero adaptativo','Faros LED','Android Auto y Apple CarPlay']},
- {id:2,marca:'Toyota',modelo:'Corolla',version:'1.8 Hybrid Active',anio:2021,km:41200,precio:21500,ref:22900,comb:'Híbrido',dgt:'ECO',cambio:'Automático',cv:122,color:'#e9e9eb',carroc:'sedan',prov:'Barcelona',gar:24,eq:['Toyota Safety Sense','Climatizador bizona','Cámara trasera','Llantas de 16"','Asistente de carril']},
- {id:3,marca:'Volkswagen',modelo:'Golf',version:'2.0 TDI Life 115 CV',anio:2019,km:96800,precio:15200,ref:15100,comb:'Diésel',dgt:'C',cambio:'Manual',cv:115,color:'#2E3338',carroc:'hatch',prov:'Valencia',gar:12,eq:['Navegador','Sensores de aparcamiento','Bluetooth','Luces automáticas']},
- {id:4,marca:'Tesla',modelo:'Model 3',version:'Gran Autonomía AWD',anio:2022,km:38900,precio:34900,ref:37200,comb:'Eléctrico',dgt:'0',cambio:'Automático',cv:351,color:'#8d9096',carroc:'sedan',prov:'Málaga',gar:24,eq:['Autopilot','Techo de cristal','Pantalla 15"','Carga rápida','Cámaras 360°']},
- {id:5,marca:'Dacia',modelo:'Sandero',version:'1.0 TCe Essential GLP',anio:2021,km:52300,precio:10900,ref:11600,comb:'GLP',dgt:'ECO',cambio:'Manual',cv:100,color:'#8d9096',carroc:'hatch',prov:'Sevilla',gar:12,eq:['Aire acondicionado','Radio con USB','Elevalunas eléctricos','Doble depósito GLP']},
- {id:6,marca:'Hyundai',modelo:'Tucson',version:'1.6 T-GDI HEV Maxx',anio:2022,km:29800,precio:28900,ref:30200,comb:'Híbrido',dgt:'ECO',cambio:'Automático',cv:230,color:'#1c1c1e',carroc:'suv',prov:'Madrid',gar:24,eq:['Pantalla 10,25"','Techo panorámico','Asientos calefactados','Cámara 360°','Carga inalámbrica']},
- {id:7,marca:'BMW',modelo:'Serie 3',version:'320d Business 190 CV',anio:2018,km:121500,precio:19400,ref:18200,comb:'Diésel',dgt:'C',cambio:'Automático',cv:190,color:'#1c1c1e',carroc:'sedan',prov:'Bilbao',gar:12,eq:['Navegador Professional','Asientos de cuero','Faros LED','Head-up display']},
- {id:8,marca:'Renault',modelo:'Clio',version:'1.0 TCe Zen 90 CV',anio:2022,km:24700,precio:14200,ref:15100,comb:'Gasolina',dgt:'C',cambio:'Manual',cv:90,color:'#a8852b',carroc:'hatch',prov:'Zaragoza',gar:24,eq:['Pantalla 9,3"','Cámara trasera','Aire acondicionado','Mirrorlink']},
- {id:9,marca:'Kia',modelo:'Sportage',version:'1.6 CRDi MHEV Drive',anio:2021,km:57600,precio:23800,ref:24100,comb:'Híbrido',dgt:'ECO',cambio:'Manual',cv:136,color:'#6b6f75',carroc:'suv',prov:'Alicante',gar:12,eq:['Pantalla 8"','Mantenimiento de carril','Cámara trasera','Sensores delanteros']},
- {id:10,marca:'Nissan',modelo:'Leaf',version:'40 kWh Acenta',anio:2020,km:44100,precio:15900,ref:17400,comb:'Eléctrico',dgt:'0',cambio:'Automático',cv:150,color:'#a8852b',carroc:'hatch',prov:'Madrid',gar:24,eq:['ProPILOT','Carga CHAdeMO','Climatizador','Cámara 360°']},
- {id:11,marca:'Ford',modelo:'Focus',version:'1.0 EcoBoost Trend 100 CV',anio:2017,km:112300,precio:9800,ref:9700,comb:'Gasolina',dgt:'B',cambio:'Manual',cv:100,color:'#4a4f55',carroc:'hatch',prov:'Valladolid',gar:12,eq:['Bluetooth','Aire acondicionado','Control de crucero']},
- {id:12,marca:'Peugeot',modelo:'3008',version:'1.2 PureTech GT Line 130 CV',anio:2020,km:63900,precio:21300,ref:20900,comb:'Gasolina',dgt:'C',cambio:'Automático',cv:130,color:'#f1f1f2',carroc:'suv',prov:'Barcelona',gar:12,eq:['i-Cockpit 3D','Techo solar','Cámara 360°','Asientos de cuero','Faros Full LED']},
- {id:13,marca:'Dacia',modelo:'Sandero',version:'1.0 TCe Expression 90 CV',anio:2026,km:0,precio:13990,ref:14490,comb:'Gasolina',dgt:'C',cambio:'Manual',cv:90,color:'#2E3338',carroc:'hatch',prov:'Madrid',gar:36,tipo:'Nuevo',eq:['Pantalla 8"','Cámara trasera','Control de crucero']},
+ {id:1,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/SEAT_Leon_Mk4_IMG_3445.jpg/1280px-SEAT_Leon_Mk4_IMG_3445.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Seat',modelo:'León',version:'1.5 TSI FR 130 CV',anio:2020,km:68400,precio:16900,ref:17800,comb:'Gasolina',dgt:'C',cambio:'Manual',cv:130,color:'#111111',carroc:'hatch',prov:'Madrid',gar:12,eq:['Pantalla 10"','Cámara trasera','Control de crucero adaptativo','Faros LED','Android Auto y Apple CarPlay']},
+ {id:2,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/2019-2022_Toyota_Corolla_G-X_1.8_3BA-ZRE212_%2820220911%29.jpg/1280px-2019-2022_Toyota_Corolla_G-X_1.8_3BA-ZRE212_%2820220911%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Toyota',modelo:'Corolla',version:'1.8 Hybrid Active',anio:2021,km:41200,precio:21500,ref:22900,comb:'Híbrido',dgt:'ECO',cambio:'Automático',cv:122,color:'#e9e9eb',carroc:'sedan',prov:'Barcelona',gar:24,eq:['Toyota Safety Sense','Climatizador bizona','Cámara trasera','Llantas de 16"','Asistente de carril']},
+ {id:3,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/2020_Volkswagen_Golf_Style_1.5_Front.jpg/1280px-2020_Volkswagen_Golf_Style_1.5_Front.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Volkswagen',modelo:'Golf',version:'2.0 TDI Life 115 CV',anio:2019,km:96800,precio:15200,ref:15100,comb:'Diésel',dgt:'C',cambio:'Manual',cv:115,color:'#2E3338',carroc:'hatch',prov:'Valencia',gar:12,eq:['Navegador','Sensores de aparcamiento','Bluetooth','Luces automáticas']},
+ {id:4,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Tesla_Model_3_%282023%29_Autofr%C3%BChling_Ulm_IMG_9282.jpg/1280px-Tesla_Model_3_%282023%29_Autofr%C3%BChling_Ulm_IMG_9282.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Tesla',modelo:'Model 3',version:'Gran Autonomía AWD',anio:2022,km:38900,precio:34900,ref:37200,comb:'Eléctrico',dgt:'0',cambio:'Automático',cv:351,color:'#8d9096',carroc:'sedan',prov:'Málaga',gar:24,eq:['Autopilot','Techo de cristal','Pantalla 15"','Carga rápida','Cámaras 360°']},
+ {id:5,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Dacia_Sandero_III_1X7A0382.jpg/1280px-Dacia_Sandero_III_1X7A0382.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Dacia',modelo:'Sandero',version:'1.0 TCe Essential GLP',anio:2021,km:52300,precio:10900,ref:11600,comb:'GLP',dgt:'ECO',cambio:'Manual',cv:100,color:'#8d9096',carroc:'hatch',prov:'Sevilla',gar:12,eq:['Aire acondicionado','Radio con USB','Elevalunas eléctricos','Doble depósito GLP']},
+ {id:6,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Hyundai_Tucson_%28NX5%29_N_Line_Auto_Zuerich_2026_IMG_8704.jpg/1280px-Hyundai_Tucson_%28NX5%29_N_Line_Auto_Zuerich_2026_IMG_8704.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Hyundai',modelo:'Tucson',version:'1.6 T-GDI HEV Maxx',anio:2022,km:29800,precio:28900,ref:30200,comb:'Híbrido',dgt:'ECO',cambio:'Automático',cv:230,color:'#1c1c1e',carroc:'suv',prov:'Madrid',gar:24,eq:['Pantalla 10,25"','Techo panorámico','Asientos calefactados','Cámara 360°','Carga inalámbrica']},
+ {id:7,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/BMW_E21_front_20080331.jpg/1280px-BMW_E21_front_20080331.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'BMW',modelo:'Serie 3',version:'320d Business 190 CV',anio:2018,km:121500,precio:19400,ref:18200,comb:'Diésel',dgt:'C',cambio:'Automático',cv:190,color:'#1c1c1e',carroc:'sedan',prov:'Bilbao',gar:12,eq:['Navegador Professional','Asientos de cuero','Faros LED','Head-up display']},
+ {id:8,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Renault_Clio_VI_IMG_4563.jpg/1280px-Renault_Clio_VI_IMG_4563.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Renault',modelo:'Clio',version:'1.0 TCe Zen 90 CV',anio:2022,km:24700,precio:14200,ref:15100,comb:'Gasolina',dgt:'C',cambio:'Manual',cv:90,color:'#a8852b',carroc:'hatch',prov:'Zaragoza',gar:24,eq:['Pantalla 9,3"','Cámara trasera','Aire acondicionado','Mirrorlink']},
+ {id:9,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/2025_Kia_Sportage_%28NQ5%29_Automesse_Ludwigsburg_2025_DSC_2532.jpg/1280px-2025_Kia_Sportage_%28NQ5%29_Automesse_Ludwigsburg_2025_DSC_2532.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Kia',modelo:'Sportage',version:'1.6 CRDi MHEV Drive',anio:2021,km:57600,precio:23800,ref:24100,comb:'Híbrido',dgt:'ECO',cambio:'Manual',cv:136,color:'#6b6f75',carroc:'suv',prov:'Alicante',gar:12,eq:['Pantalla 8"','Mantenimiento de carril','Cámara trasera','Sensores delanteros']},
+ {id:10,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Nissan_Leaf_%28ZE2%29_Auto_Zuerich_2026_IMG_8724.jpg/1280px-Nissan_Leaf_%28ZE2%29_Auto_Zuerich_2026_IMG_8724.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Nissan',modelo:'Leaf',version:'40 kWh Acenta',anio:2020,km:44100,precio:15900,ref:17400,comb:'Eléctrico',dgt:'0',cambio:'Automático',cv:150,color:'#a8852b',carroc:'hatch',prov:'Madrid',gar:24,eq:['ProPILOT','Carga CHAdeMO','Climatizador','Cámara 360°']},
+ {id:11,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/2018_Ford_Focus_ST-Line_X_1.0.jpg/1280px-2018_Ford_Focus_ST-Line_X_1.0.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Ford',modelo:'Focus',version:'1.0 EcoBoost Trend 100 CV',anio:2017,km:112300,precio:9800,ref:9700,comb:'Gasolina',dgt:'B',cambio:'Manual',cv:100,color:'#4a4f55',carroc:'hatch',prov:'Valladolid',gar:12,eq:['Bluetooth','Aire acondicionado','Control de crucero']},
+ {id:12,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Peugeot_e-3008_Auto_Zuerich_2023_1X7A1012.jpg/1280px-Peugeot_e-3008_Auto_Zuerich_2023_1X7A1012.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Peugeot',modelo:'3008',version:'1.2 PureTech GT Line 130 CV',anio:2020,km:63900,precio:21300,ref:20900,comb:'Gasolina',dgt:'C',cambio:'Automático',cv:130,color:'#f1f1f2',carroc:'suv',prov:'Barcelona',gar:12,eq:['i-Cockpit 3D','Techo solar','Cámara 360°','Asientos de cuero','Faros Full LED']},
+ {id:13,fotoDemo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Dacia_Sandero_III_1X7A0382.jpg/1280px-Dacia_Sandero_III_1X7A0382.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',marca:'Dacia',modelo:'Sandero',version:'1.0 TCe Expression 90 CV',anio:2026,km:0,precio:13990,ref:14490,comb:'Gasolina',dgt:'C',cambio:'Manual',cv:90,color:'#2E3338',carroc:'hatch',prov:'Madrid',gar:36,tipo:'Nuevo',eq:['Pantalla 8"','Cámara trasera','Control de crucero']},
  {id:14,marca:'Toyota',modelo:'Yaris Cross',version:'1.5 Hybrid Active',anio:2026,km:12,precio:27900,ref:28900,comb:'Híbrido',dgt:'ECO',cambio:'Automático',cv:116,color:'#C9A24A',carroc:'suv',prov:'Barcelona',gar:36,tipo:'Nuevo',eq:['Toyota Safety Sense','Pantalla 10,5"','Climatizador']},
+ {id:15,fotosDemo:['dokker/7.jpg','dokker/3.jpg','dokker/1.jpg','dokker/9.jpg','dokker/4.jpg','dokker/2.jpg','dokker/8.jpg','dokker/5.jpg','dokker/6.jpg'],marca:'Dacia',modelo:'Dokker',version:'1.5 dCi Ambiance 90 CV',anio:2017,km:128400,precio:7900,ref:8200,comb:'Diésel',dgt:'C',cambio:'Manual',cv:90,color:'#6b7f8f',carroc:'hatch',prov:'Madrid',gar:12,eq:['Puerta lateral corredera','Aire acondicionado','Sensores de aparcamiento','Iluminación LED interior (añadida)']},
 ];
 /* Ficha técnica de ejemplo (cc, cilindros, par Nm, consumo mixto, CO2 g/km, tracción, plazas, puertas, maletero L, 0-100 s, vmax km/h, depósito L o batería kWh, autonomía km). Valores aproximados, no oficiales. */
 const SPEC={
@@ -231,7 +232,7 @@ function viewContact(){const n=NEG||{},tel=String(n.telefono||'').replace(/\D/g,
   ${legalNota()}
   <input type="text" id="x-web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
   <button class="btn" type="submit">Enviar</button><div id="c-msg" role="status"></div></form>
- <aside class="panel"><h2 style="font-size:18px;margin:0 0 8px">${esc(n.nombre||'Vicam-GO')}</h2>
+ <aside class="panel"><h2 style="font-size:18px;margin:0 0 8px">${esc(n.nombre||'VICAMGO')}</h2>
   ${li('Razón social',esc(n.razon||''))}${li('CIF',esc(n.nif||''))}${li('Dirección',esc(n.direccion||''))}
   ${tel?li('Teléfono','<a href="tel:+'+tel+'">+'+tel+'</a>'):''}${n.email?li('Correo','<a href="mailto:'+esc(n.email)+'">'+esc(n.email)+'</a>'):''}
   ${tel?'<a class="btn block" style="margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/'+tel+'?text='+encodeURIComponent('Hola, quería información sobre un coche.')+'">Escribir por WhatsApp</a>':''}</aside></div></div>`}
@@ -242,7 +243,7 @@ function bindContact(){document.getElementById('c-form').onsubmit=async e=>{e.pr
  const ok=await enviar('Contacto',{motivo:g('c-motivo'),nombre:g('c-nom'),telefono:g('c-tel'),correo:g('c-mail'),mensaje:g('c-texto')});
  m.textContent=ok?'Recibido. Te contestamos lo antes posible.':'No se pudo enviar. Escríbenos por WhatsApp o llámanos.';if(ok)e.target.reset()}}
 const goHtml=n=>{n=String(n||"");const m=n.match(/^(.*?)(go)$/i);const e=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));return m?e(m[1])+'<span class="go">'+e(m[2])+"</span>":e(n)};
-let DB=null,IS_ADMIN=false,CAN_WRITE=false,CONSULTAS=[],DB_IDS=new Set(),NEG={nombre:'Vicam-GO',telefono:'',email:''};
+let DB=null,IS_ADMIN=false,CAN_WRITE=false,CONSULTAS=[],DB_IDS=new Set(),NEG={nombre:'VICAMGO',telefono:'',email:''};
 const SB_URL='https://qiakhiakutjnsybrergb.supabase.co',SB_KEY='sb_publishable_Q_zNphEUVkFD5cA4vcy0Vg_i2Epg72a';
 let sb=null,SESSION=null;
 async function enviar(tipo,datos){if(!sb)return false;if(((document.getElementById("x-web")||{}).value||(document.getElementById("s-web")||{}).value))return true;try{const d=clean(datos);const{error}=await sb.from('consultas').insert({tipo,datos:d,nombre:String(d.nombre||'').slice(0,120)||null,telefono:String(d.telefono||'').slice(0,30)||null,email:String(d.correo||d.email||'').slice(0,160)||null});return !error}catch(e){return false}}
@@ -276,12 +277,13 @@ const BODY={
  suv:['M28 142 L32 112 Q38 98 66 94 L100 92 L128 52 Q136 46 152 46 L290 46 Q306 48 316 66 L332 94 L352 98 Q374 104 376 130 L378 144 Z','M108 92 L132 58 Q138 52 152 52 L288 52 Q300 54 308 68 L322 92 Z'],
  hatch:['M34 142 L40 114 Q46 102 76 98 L120 94 L150 58 Q158 50 176 50 L262 50 Q280 52 292 72 L318 100 L350 106 Q370 112 372 136 L374 144 Z','M126 94 L154 62 Q160 56 176 56 L260 56 Q272 58 282 74 L302 96 Z']
 };
+const okDemo=u=>typeof u==='string'&&(u.startsWith('https://upload.wikimedia.org/')||u.startsWith('https://thumb.wikimedia.org/')||/^dokker\/\d\.jpg$/.test(u));
 const okImg=u=>typeof u==='string'&&u.startsWith(SB_URL+'/storage/v1/object/public/fotos/');
-function gal(c){const f=(c.fotos||[]).filter(okImg);if(!f.length)return art(c);
+function gal(c){const f=(c.fotos||[]).filter(okImg);if(!f.length){const d=(c.fotosDemo||[c.fotoDemo]).filter(okDemo);f.push(...d)}if(!f.length)return art(c);
  return '<div class="gal" tabindex="0" aria-label="Fotos de '+esc(c.marca+' '+c.modelo)+'">'+f.map((u,i)=>'<img src="'+esc(u)+'" alt="'+esc(c.marca+' '+c.modelo+', foto '+(i+1))+'" loading="'+(i?'lazy':'eager')+'">').join('')+'</div>'}
 function wa(c){return 'https://wa.me/?text='+encodeURIComponent(c.marca+' '+c.modelo+' '+c.version+', '+c.anio+', '+km(c.km)+', '+eur(c.precio)+'\n'+location.href.split('#')[0]+'#coche-'+c.id)}
 function waNeg(c){return NEG.telefono?'https://wa.me/'+String(NEG.telefono).replace(/\D/g,'')+'?text='+encodeURIComponent('Hola, me interesa el '+c.marca+' '+c.modelo+' '+c.version+' ('+eur(c.precio)+').'):''}
-function art(c){const f=(c.fotos||[]).filter(okImg);if(f.length)return '<img class="foto" src="'+esc(f[0])+'" alt="'+esc(c.marca+' '+c.modelo)+'" loading="lazy">';const[b,w]=BODY[c.carroc];const dark=shade(c.color,-.25);
+function art(c){const f=(c.fotos||[]).filter(okImg);if(!f.length){const d=(c.fotosDemo||[c.fotoDemo]).filter(okDemo);f.push(...d)}if(f.length)return '<img class="foto" src="'+esc(f[0])+'" alt="'+esc(c.marca+' '+c.modelo)+'" loading="lazy">';const[b,w]=BODY[c.carroc];const dark=shade(c.color,-.25);
  return `<svg viewBox="0 0 400 200" role="img" aria-label="${esc(c.marca+' '+c.modelo)} (ilustración de ejemplo)"><defs><linearGradient id="bg${c.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f5"/><stop offset="1" stop-color="#d6d6d9"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${c.id})"/><ellipse cx="205" cy="176" rx="165" ry="9" fill="#151517" opacity=".16"/><path d="${b}" fill="${c.color}" stroke="${dark}" stroke-width="2"/><path d="${w}" fill="#d4d4d7" stroke="${dark}" stroke-width="1.5"/><path d="M200 66 V98" stroke="${dark}" stroke-width="2"/><rect x="36" y="124" width="14" height="7" rx="2" fill="#e6cf8f"/><rect x="358" y="122" width="12" height="7" rx="2" fill="#8d9096"/><g><circle cx="108" cy="148" r="29" fill="#151517"/><circle cx="108" cy="148" r="15" fill="#cfcfd3"/><circle cx="108" cy="148" r="5" fill="#151517"/><circle cx="305" cy="148" r="29" fill="#151517"/><circle cx="305" cy="148" r="15" fill="#cfcfd3"/><circle cx="305" cy="148" r="5" fill="#151517"/></g></svg>`}
 const heart='<svg viewBox="0 0 24 24" fill="none" stroke="#151517" stroke-width="2"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>';
 
@@ -647,7 +649,7 @@ function lgHtml(){
    ?(LG.paso===0?`<div class="field"><label for="lg-tel">Teléfono con prefijo</label><input id="lg-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="+34600111222" value="${esc(LG.tel)}"></div><button class="btn block" type="button" data-lgsms>Enviarme un código por SMS</button>`
     :`<div class="field"><label for="lg-cod">Código recibido en ${esc(LG.tel)}</label><input id="lg-cod" type="text" inputmode="numeric" autocomplete="one-time-code"></div><button class="btn block" type="button" data-lgverify>Verificar código</button>`)
    :`<p style="color:var(--muted)">El acceso con teléfono aún no está activado.</p>`);
- return `<h2 id="lgtit" style="font-size:22px">Entrar en Vicam-GO</h2><p class="lgs">Guarda tus favoritos y consulta tus coches. El vendedor entra por aquí.</p>
+ return `<h2 id="lgtit" style="font-size:22px">Entrar en VICAMGO</h2><p class="lgs">Guarda tus favoritos y consulta tus coches. El vendedor entra por aquí.</p>
  ${pb('google','Continuar con Google')}${pb('facebook','Continuar con Facebook')}${pb('apple','Continuar con Apple')}
  ${(PROV.google||PROV.facebook||PROV.apple)?'<div class="lgsep"><span>o con</span></div>':''}
  <div class="chips" style="margin-bottom:12px"><button type="button" class="chip" data-lgtab="correo" aria-pressed="${LG.tab==='correo'}">Correo</button><button type="button" class="chip" data-lgtab="telefono" aria-pressed="${LG.tab==='telefono'}">Teléfono</button></div>
@@ -697,8 +699,8 @@ document.addEventListener('click',async e=>{
 
 /* ---------- Base de datos (Supabase) ---------- */
 function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&app.contains(a))return;render(true)}
-function applyNeg(){const b=document.getElementById('bname');if(b)b.innerHTML=goHtml(NEG.nombre||'Vicam-GO');
- const f=document.getElementById('fneg');if(f)f.textContent=(NEG.nombre||'Vicam-GO')+(NEG.telefono?' · WhatsApp +'+NEG.telefono:'')+(NEG.email?' · '+NEG.email:'')}
+function applyNeg(){const b=document.getElementById('bname');if(b)b.innerHTML=goHtml(NEG.nombre||'VICAMGO');
+ const f=document.getElementById('fneg');if(f)f.textContent=(NEG.nombre||'VICAMGO')+(NEG.telefono?' · WhatsApp +'+NEG.telefono:'')+(NEG.email?' · '+NEG.email:'')}
 async function cargarAdmin(){if(!IS_ADMIN)return;
  const[c,cl,v]=await Promise.all([sb.from('consultas').select('*').order('creada',{ascending:false}).limit(300),sb.from('clientes').select('*').order('creado',{ascending:false}).limit(2000),sb.from('ventas').select('*').order('fecha',{ascending:false}).limit(2000)]);
  CONSULTAS=(c.data||[]).map(r=>({...r.datos,tipo:r.tipo,fecha:r.creada,nombre:r.nombre||(r.datos&&r.datos.nombre),telefono:r.telefono||(r.datos&&r.datos.telefono),email:r.email||(r.datos&&(r.datos.correo||r.datos.email)),consentimiento:r.consentimiento,_id:r.id}));
@@ -820,7 +822,7 @@ function viewLegal(h){const d=legalDatos();let t,body;
  <p>La web no usa cookies de analítica, publicidad ni seguimiento, y las tipografías se sirven desde la propia web, sin enviar tu dirección IP a terceros. Si en el futuro se añaden, se pedirá tu consentimiento antes, con la opción de rechazar.</p>
  <p>Puedes borrar estos datos desde los ajustes de tu navegador.</p>`}
  return `<div class="page" style="max-width:860px"><h1>${t}</h1><p style="color:var(--muted);font-size:13.5px">Modelo basado en la normativa citada. No sustituye el asesoramiento de un abogado. Los datos marcados en amarillo los completa el titular.</p>${body}</div>`}
-function legalNota(){return '<p class="lgs" style="margin:8px 0">Responsable: '+esc(NEG.razon||NEG.nombre||'Vicam-GO')+'. Usamos tus datos para contestarte. Base: tu petición. Más información y derechos en la <a href="#privacidad">política de privacidad</a>.</p>'}
+function legalNota(){return '<p class="lgs" style="margin:8px 0">Responsable: '+esc(NEG.razon||NEG.nombre||'VICAMGO')+'. Usamos tus datos para contestarte. Base: tu petición. Más información y derechos en la <a href="#privacidad">política de privacidad</a>.</p>'}
 /* ---------- Croquis de daños y desgastes (el vendedor marca, el cliente ve) ---------- */
 const DANO_TIPOS=[['rayon','Rayón','#C9A24A'],['golpe','Golpe o abolladura','#5a5e64'],['pintura','Desconchón de pintura','#8a8e94'],['oxido','Óxido','#7a5f12'],['cristal','Cristal picado o roto','#2E3338'],['desgaste','Desgaste (llanta, neumático, interior)','#C9A24A'],['otro','Otro','#4a4f55']];
 const dTipo=k=>DANO_TIPOS.find(t=>t[0]===k)||DANO_TIPOS[6];
@@ -957,7 +959,7 @@ function viewTramites(){const c=(t,p,l)=>`<div class="panel"><h2 style="font-siz
  const set=v=>{try{localStorage.setItem(K,v)}catch(e){}};
  function abrirCk(){if(document.querySelector('.ckov'))return;const prev=document.activeElement;
   const ov=document.createElement('div');ov.className='ckov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','cktit');
-  ov.innerHTML=`<div class="ckcard"><img src="marca.svg" alt="" height="42"><h2 id="cktit">Tu privacidad en Vicam-GO</h2>
+  ov.innerHTML=`<div class="ckcard"><img src="marca.svg" alt="" height="42"><h2 id="cktit">Tu privacidad en VICAMGO</h2>
   <p>Esta web guarda en tu navegador solo lo imprescindible para funcionar: tus favoritos, el comparador, las búsquedas guardadas y tu sesión si entras. No usa cookies de publicidad ni de analítica de terceros.</p>
   <p>Elige una opción para seguir. Puedes cambiarla cuando quieras desde «Ajustes de cookies», al pie de la página.</p>
   <div class="ckbtn"><button class="btn block" type="button" data-ck="si">Aceptar y cerrar</button><button class="btn block" type="button" data-ck="no">Rechazar</button><button class="btn sec block" type="button" data-ck="mas" aria-expanded="false">Más información</button></div>
