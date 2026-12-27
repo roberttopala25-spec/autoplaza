@@ -10,15 +10,13 @@
 <meta property="og:description" content="Mira nuestro stock: ficha técnica completa, etiqueta DGT, historial y cuota orientativa.">
 <meta property="og:image" content="og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2a900'/%3E%3Cpath d='M5 20l3-7q1-2 4-2h8q3 0 4 2l3 7v4H5z' fill='%23093f4b'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://qiakhiakutjnsybrergb.supabase.co" crossorigin><meta name="theme-color" content="#093f4b">
 <style>
 /* Layout: cabecera fija, franja de confianza, rejilla de filtros + tarjetas; ficha y páginas internas por hash. */
 :root{
   --ink:#14222b; --muted:#5b6b75; --bg:#f3f5f4; --card:#ffffff; --line:#dbe2e0;
   --petrol:#0d5666; --petrol-d:#093f4b; --signal:#f2a900; --good:#1a7f4b; --warn:#b4540a; --bad:#a32d2d;
-  --f-display:'Archivo','Arial Narrow',Arial,sans-serif; --f-body:'Public Sans',system-ui,sans-serif;
+  --f-display:'Avenir Next','Segoe UI','Helvetica Neue',Arial,sans-serif; --f-body:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -215,7 +213,7 @@ let CARS=SEED.map(norm);
 let DB=null,IS_ADMIN=false,CAN_WRITE=false,CONSULTAS=[],DB_IDS=new Set(),NEG={nombre:'Autoplaza',telefono:'',email:''};
 const SB_URL='https://qiakhiakutjnsybrergb.supabase.co',SB_KEY='sb_publishable_Q_zNphEUVkFD5cA4vcy0Vg_i2Epg72a';
 let sb=null,SESSION=null;
-async function enviar(tipo,datos){if(!sb)return false;try{const d=clean(datos);const{error}=await sb.from('consultas').insert({tipo,datos:d,nombre:String(d.nombre||'').slice(0,120)||null,telefono:String(d.telefono||'').slice(0,30)||null,email:String(d.correo||d.email||'').slice(0,160)||null});return !error}catch(e){return false}}
+async function enviar(tipo,datos){if(!sb)return false;if(((document.getElementById("x-web")||{}).value||(document.getElementById("s-web")||{}).value))return true;try{const d=clean(datos);const{error}=await sb.from('consultas').insert({tipo,datos:d,nombre:String(d.nombre||'').slice(0,120)||null,telefono:String(d.telefono||'').slice(0,30)||null,email:String(d.correo||d.email||'').slice(0,160)||null});return !error}catch(e){return false}}
 const ev=c=>c.comb==='Eléctrico';
 const litros=c=>ev(c)?'Eléctrico':(c.cc/1000).toFixed(1).replace('.',',')+' L';
 const consTxt=c=>(ev(c)?c.cons.toFixed(1).replace('.',',')+' kWh/100 km':c.cons.toFixed(1).replace('.',',')+' l/100 km');
@@ -324,7 +322,8 @@ function viewCar(id){const c=CARS.find(x=>x.id===id);if(!c)return viewList();
     <div class="field"><label for="x-tel">Teléfono</label><input id="x-tel" type="tel" autocomplete="tel" placeholder="600 000 000"></div>
     <div class="field"><label for="x-entrada">Tu coche actual como entrada (opcional)</label><input id="x-entrada" type="text" placeholder="Marca, modelo, año y km"></div>
     <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input id="x-envio" type="checkbox"> Quiero entrega a domicilio</label>
-    ${legalNota()}<button class="btn block" type="submit">Quiero verlo</button><div id="x-msg" role="status"></div></form>
+    ${legalNota()}<input type="text" id="x-web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
+   <button class="btn block" type="submit">Quiero verlo</button><div id="x-msg" role="status"></div></form>
    <button class="btn sec block" style="margin-top:10px" data-fav="${c.id}" aria-pressed="${on}" id="x-fav">${on?'Quitar de favoritos':'Guardar en favoritos'}</button>
    ${waNeg(c)?`<a class="btn block" style="margin-top:10px" target="_blank" rel="noopener" href="${waNeg(c)}">Hablar con el vendedor por WhatsApp</a>`:''}
    <a class="btn sec block" style="margin-top:10px" target="_blank" rel="noopener" href="${wa(c)}">Enviar este coche por WhatsApp</a>
@@ -348,7 +347,8 @@ function viewSell(){return `<div class="page"><h1>Vende tu coche</h1><p style="c
   <div class="row2"><div class="field"><label for="s-anio">Año de matriculación</label><input id="s-anio" type="number" min="1990" max="2026"></div><div class="field"><label for="s-km">Kilómetros</label><input id="s-km" type="number" min="0"></div></div>
   <div class="row2"><div class="field"><label for="s-nom">Nombre</label><input id="s-nom" type="text" autocomplete="name"></div><div class="field"><label for="s-mail">Correo</label><input id="s-mail" type="email" autocomplete="email"></div></div>
   <div class="field"><label for="s-obs">Estado, extras o averías conocidas</label><textarea id="s-obs" rows="3"></textarea></div>
-  ${legalNota()}<button class="btn" type="submit">Pedir tasación</button><div id="s-msg" role="status"></div></form></div>`}
+  ${legalNota()}<input type="text" id="s-web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
+  <button class="btn" type="submit">Pedir tasación</button><div id="s-msg" role="status"></div></form></div>`}
 function bindSell(){document.getElementById('s-form').onsubmit=async e=>{e.preventDefault();
  const g=i=>document.getElementById(i).value.trim();const m=document.getElementById('s-msg');
  const req=['s-marca','s-modelo','s-anio','s-km'].find(i=>!g(i))||(!/.+@.+\..+/.test(g('s-mail'))?'s-mail':'');
@@ -763,8 +763,7 @@ function viewLegal(h){const d=legalDatos();let t,body;
  <table class="why" style="background:#fff"><thead><tr><th>Qué guarda</th><th>Para qué</th><th>Duración</th></tr></thead><tbody>
  <tr><td>Sesión de acceso (Supabase)</td><td>Mantenerte conectado si has entrado</td><td>Hasta que sales o caduca</td></tr>
  <tr><td>Favoritos, comparador y búsquedas guardadas</td><td>Recordar tu selección en este navegador</td><td>Hasta que borras los datos del navegador</td></tr></tbody></table>
- <p>La web no usa cookies de analítica, publicidad ni seguimiento. Si en el futuro se añaden, se pedirá tu consentimiento antes, con la opción de rechazar.</p>
- <p><mark>Pendiente de decisión del titular:</mark> la web carga las tipografías desde Google Fonts, lo que envía tu dirección IP a Google. Conviene alojarlas en la propia web o pedir consentimiento antes.</p>
+ <p>La web no usa cookies de analítica, publicidad ni seguimiento, y las tipografías se sirven desde la propia web, sin enviar tu dirección IP a terceros. Si en el futuro se añaden, se pedirá tu consentimiento antes, con la opción de rechazar.</p>
  <p>Puedes borrar estos datos desde los ajustes de tu navegador.</p>`}
  return `<div class="page" style="max-width:860px"><h1>${t}</h1><p style="color:var(--muted);font-size:13.5px">Modelo basado en la normativa citada. No sustituye el asesoramiento de un abogado. Los datos marcados en amarillo los completa el titular.</p>${body}</div>`}
 function legalNota(){return '<p class="lgs" style="margin:8px 0">Responsable: '+esc(NEG.razon||NEG.nombre||'Autoplaza')+'. Usamos tus datos para contestarte. Base: tu petición. Más información y derechos en la <a href="#privacidad">política de privacidad</a>.</p>'}
