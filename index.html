@@ -79,6 +79,7 @@ select,input[type=text],input[type=number],input[type=email],input[type=tel],tex
 .empty{background:var(--card);border:1px dashed #c3c3c7;border-radius:10px;padding:32px;text-align:center}
 /* ficha */
 .crumb{margin-bottom:12px;font-size:14px}
+.cnav{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}.cnav .btn{min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:26px;line-height:1}
 .det{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
 .det .big{background:#e8e8ea;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .det .big svg{display:block;width:100%;height:auto}
@@ -324,9 +325,13 @@ function viewList(onlyFav){
 
 /* ---------- Ficha ---------- */
 const nz=(v,s)=>(+v>0?String(v).replace('.',',')+(s||''):'—');
+function carNav(c){let l=filtered();if(!l.some(x=>x.id===c.id))l=CARS.filter(x=>x.estado!=='vendido');const i=l.findIndex(x=>x.id===c.id);if(l.length<2||i<0)return '';
+ const p=l[(i+l.length-1)%l.length],n=l[(i+1)%l.length];
+ return `<nav class="cnav" aria-label="Navegar entre anuncios"><a class="btn sec" href="#coche-${p.id}" rel="prev" title="${esc(p.marca+' '+p.modelo)}" aria-label="Anuncio anterior: ${esc(p.marca+' '+p.modelo)}">‹</a><span>${i+1} de ${l.length}</span><a class="btn sec" href="#coche-${n.id}" rel="next" title="${esc(n.marca+' '+n.modelo)}" aria-label="Anuncio siguiente: ${esc(n.marca+' '+n.modelo)}">›</a></nav>`}
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;if(!/^#coche-/.test(location.hash))return;const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable||t.closest&&t.closest('.gal')))return;if(typeof DK_OPEN!=='undefined'&&DK_OPEN)return;const a=document.querySelector('.cnav a[rel='+(e.key==='ArrowLeft'?'prev':'next')+']');if(a){e.preventDefault();location.hash=a.getAttribute('href')}});
 function viewCar(id){const c=CARS.find(x=>x.id===id);if(!c)return viewList();
  const[dc,dt]=DGT[c.dgt];const[dk,dx]=deal(c);const on=favs.includes(c.id);
- return `<div class="crumb"><a href="#coches">← Volver a los coches</a></div>
+ return `<div class="crumb" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><a href="#coches">← Volver a los coches</a>${carNav(c)}</div>
  ${c.estado==='vendido'?'<div class="ok" style="background:#f1e8cd;color:#5a460c;margin:0 0 12px">Este coche ya está vendido.</div>':''}
  <div class="det"><div><div class="big">${gal(c)}</div>
   <div class="sect"><h3>Motor y consumo</h3><div class="tw"><table class="why motor"><tbody>
