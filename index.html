@@ -302,7 +302,7 @@ function viewCar(id){const c=CARS.find(x=>x.id===id);if(!c)return viewList();
    <tr><th scope="row">${ev(c)?'Batería':'Depósito'}</th><td>${ev(c)?c.bat+' kWh':c.dep+' L'}</td><th scope="row">${ev(c)?'Autonomía':'Tracción'}</th><td>${ev(c)?c.aut+' km':c.trac}</td></tr>
    <tr><th scope="row">Plazas y puertas</th><td>${c.plazas} plazas · ${c.puertas} puertas</td><th scope="row">Maletero</th><td>${c.mal} L</td></tr>
   </tbody></table></div><small style="color:var(--muted)">Valores de ejemplo, no oficiales. En tu stock real pon los de la ficha técnica y el consumo homologado WLTP.</small></div>
-  ${danosHtml(c)}<div class="sect"><h3>Informe de historial</h3><div class="tw"><table class="why motor"><tbody>
+  ${giroHtml(c)}${danosHtml(c)}<div class="sect"><h3>Informe de historial</h3><div class="tw"><table class="why motor"><tbody>
    <tr><th scope="row">Kilometraje</th><td>${km(c.km)}, contrastado con el informe</td><th scope="row">Propietarios</th><td>${esc(c.prop??HIST.prop[c.id-1]??'Consultar')}</td></tr>
    <tr><th scope="row">Cargas y embargos</th><td>Sin cargas</td><th scope="row">ITV vigente hasta</th><td>${esc(c.itv??HIST.itv[c.id-1]??'Consultar')}</td></tr>
    <tr><th scope="row">Mantenimiento</th><td colspan="3">${esc(c.mant??HIST.mant[c.id-1]??'Consultar')}</td></tr>
@@ -328,7 +328,7 @@ function viewCar(id){const c=CARS.find(x=>x.id===id);if(!c)return viewList();
    ${waNeg(c)?`<a class="btn block" style="margin-top:10px" target="_blank" rel="noopener" href="${waNeg(c)}">Hablar con el vendedor por WhatsApp</a>`:''}
    <a class="btn sec block" style="margin-top:10px" target="_blank" rel="noopener" href="${wa(c)}">Enviar este coche por WhatsApp</a>
   </div></div>`}
-function bindCar(id){const c=CARS.find(x=>x.id===id);if(!c)return;
+function bindCar(id){const c=CARS.find(x=>x.id===id);if(!c)return;bindGiro(c);
  const ent=document.getElementById('x-ent'),pl=document.getElementById('x-pl');
  const calc=()=>{const P=c.precio-+ent.value,n=+pl.value,i=.079/12;const q=P*i/(1-Math.pow(1+i,-n));
   document.getElementById('x-entv').textContent=eur(+ent.value);document.getElementById('x-q').textContent=Math.round(q).toLocaleString('es-ES')+' € al mes'};
@@ -456,6 +456,7 @@ function adminCoches(){
     <button class="btn" type="button" id="ocr-btn" data-leerdoc>Leer documentos y rellenar</button> <span id="ocr-est" role="status" style="font-size:14px"></span></div>
    <div class="agrid">${FIELDS.map(f=>fieldHtml(f,c)).join('')}</div>
    ${danosEditor(c)}
+   ${giroEditor(c)}
    <div class="field"><label for="a-fotos">Fotos del coche (puedes elegir varias; se reducen solas)</label><input id="a-fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div><div id="a-prev"></div>${fotos?`<div style="margin-bottom:8px">${fotos}</div>`:''}
    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" type="submit">Guardar</button><button class="btn sec" type="button" data-acancel>Cancelar</button></div></form>`}
  const aviso=DB_IDS.size===0?`<div class="panel" style="margin-bottom:14px;background:#fff4d6">Estás viendo coches de ejemplo. Al guardar el primer coche tuyo, los de ejemplo desaparecen. Si quieres editarlos, pulsa "Cargar los 12 de ejemplo".</div>`:'';
@@ -546,11 +547,16 @@ async function adminSave(){
  const quitar=new Set([...document.querySelectorAll('[data-aquitar]:checked')].map(i=>i.value));
  o.fotos=((old&&old.fotos)||[]).filter(u=>!quitar.has(u));
  o.danos=(ADM.danos||[]).slice(0,30);
+ o.giro=((old&&old.giro)||[]).filter(u=>!quitar.has(u));
  try{
   const files=[...(document.getElementById('a-fotos').files||[])];let n=0;
   for(const f of files){const blob=await reducir(f);const path='c'+o.id+'/'+Date.now()+'-'+(n++)+'.jpg';
    const{error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
    o.fotos.push(SB_URL+'/storage/v1/object/public/fotos/'+path)}
+  const gf=[...(document.getElementById('a-giro').files||[])].sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}));let gn=0;
+  for(const f of gf){const blob=await reducir(f);const path='c'+o.id+'/g'+String(Date.now()).slice(-7)+'-'+String(gn++).padStart(2,'0')+'.jpg';
+   const{error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+   o.giro.push(SB_URL+'/storage/v1/object/public/fotos/'+path)}
   const{error}=await sb.from('coches').upsert({id:o.id,estado:o.estado||'disponible',data:clean(o),updated_at:new Date().toISOString()});if(error)throw error;
   ADM.msg='Guardado: '+o.marca+' '+o.modelo+'.';ADM.edit=null;ADM._dk=null;await cargar()
  }catch(e){ADM.msg='No se pudo guardar: '+(e&&e.message||'error')+'.'}
@@ -798,6 +804,23 @@ document.addEventListener('click',e=>{
  const nota=document.getElementById('dk-nota');
  ADM.danos.push({x,y,t:document.getElementById('dk-tipo').value,n:(nota.value||'').trim().slice(0,80)});nota.value='';danosRefresh()});
 
+/* ---------- Vista 360° con fotos (sin servidor): el cliente gira el coche ---------- */
+function giroFotos(c){return (c.giro||[]).filter(okImg)}
+function giroHtml(c){const f=giroFotos(c);if(f.length<4)return '';
+ return `<div class="sect"><h3>Gira el coche (360°)</h3><div id="giro" data-n="${f.length}" style="max-width:640px;touch-action:pan-y;user-select:none">
+  <img id="giro-img" src="${esc(f[0])}" alt="Vista ${esc(c.marca+' '+c.modelo)} desde un ángulo; usa el deslizador para girarlo" style="width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;cursor:ew-resize;display:block" draggable="false">
+  <label for="giro-r" style="display:block;margin-top:8px;font-size:13px;color:var(--muted)">Arrastra la imagen o mueve el deslizador</label>
+  <input id="giro-r" type="range" min="0" max="${f.length-1}" value="0" style="width:100%"></div>
+  <div hidden>${f.map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div></div>`}
+function bindGiro(c){const g=document.getElementById('giro');if(!g)return;const f=giroFotos(c),img=document.getElementById('giro-img'),r=document.getElementById('giro-r');
+ const set=i=>{i=((i%f.length)+f.length)%f.length;r.value=i;img.src=f[i]};
+ r.oninput=()=>set(+r.value);let x0=null,i0=0;
+ img.onpointerdown=e=>{x0=e.clientX;i0=+r.value;img.setPointerCapture(e.pointerId)};
+ img.onpointermove=e=>{if(x0==null)return;const w=img.getBoundingClientRect().width;set(i0+Math.round((x0-e.clientX)/w*f.length*1.5))};
+ img.onpointerup=img.onpointercancel=()=>{x0=null}}
+function giroEditor(c){const f=(c&&c.giro||[]).filter(okImg);
+ return `<div class="field"><label for="a-giro">Vista 360°: de 12 a 24 fotos dando la vuelta al coche, empezando por el frontal y en sentido horario. Nómbralas en orden (01, 02, 03…)</label><input id="a-giro" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+  ${f.length?`<div style="margin-bottom:8px;font-size:13px">${f.length} fotos de giro guardadas. ${f.map(u=>`<label style="margin-right:8px"><input type="checkbox" data-aquitar value="${esc(u)}"> Quitar ${f.indexOf(u)+1}</label>`).join('')}</div>`:''}`}
 /* ---------- Router ---------- */
 const app=document.getElementById('app');
 function updFav(){const n=document.getElementById('favn');n.hidden=!favs.length;n.textContent=favs.length;store.set(KEYS.fav,favs)}
