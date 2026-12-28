@@ -279,7 +279,7 @@ function bindContact(){document.getElementById('c-form').onsubmit=async e=>{e.pr
  const ok=await enviar('Contacto',{motivo:g('c-motivo'),nombre:g('c-nom'),telefono:g('c-tel'),correo:g('c-mail'),mensaje:g('c-texto')});
  m.textContent=ok?'Recibido. Te contestamos lo antes posible.':'No se pudo enviar. Escríbenos por WhatsApp o llámanos.';if(ok)e.target.reset()}}
 const goHtml=n=>{n=String(n||"");const m=n.match(/^(.*?)(go)$/i);const e=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));return m?e(m[1])+'<span class="go">'+e(m[2])+"</span>":e(n)};
-let DB=null,IS_ADMIN=false,CAN_WRITE=false,CONSULTAS=[],DB_IDS=new Set(),NEG={nombre:'VICAMGO',telefono:'',email:''};
+let DB=null,IS_ADMIN=false,CAN_WRITE=false,CONSULTAS=[],DB_IDS=new Set(),NEG={nombre:'VICAMGO',telefono:'',email:'roberttopala25@gmail.com'};
 const SB_URL='https://qiakhiakutjnsybrergb.supabase.co',SB_KEY='sb_publishable_Q_zNphEUVkFD5cA4vcy0Vg_i2Epg72a';
 let sb=null,SESSION=null;
 async function enviar(tipo,datos){if(!sb)return false;if(((document.getElementById("x-web")||{}).value||(document.getElementById("s-web")||{}).value))return true;try{const d=clean(datos);const{error}=await sb.from('consultas').insert({tipo,datos:d,nombre:String(d.nombre||'').slice(0,120)||null,telefono:String(d.telefono||'').slice(0,30)||null,email:String(d.correo||d.email||'').slice(0,160)||null});return !error}catch(e){return false}}
