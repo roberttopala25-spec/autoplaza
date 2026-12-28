@@ -135,13 +135,30 @@ nav a[hidden]{display:none}
 .page ol,.page ul{padding-left:20px}.page li{margin-bottom:8px}
 footer{background:var(--petrol-d);color:#cfcfd3;padding:20px 0;font-size:13.5px}
 @media (max-width:860px){
-  .layout,.det{grid-template-columns:1fr}
+  .layout,.det{grid-template-columns:minmax(0,1fr)}
+  .layout>*,.det>*{min-width:0}
   aside.filters{position:static}
   .det .panel{order:-1}
   .trust .wrap{grid-template-columns:1fr;gap:8px}
   header .wrap{height:auto;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
   nav{margin-left:0;width:100%}
   ul.eq{columns:1}
+}
+@media (max-width:600px){
+  html{-webkit-text-size-adjust:100%}
+  header .wrap{gap:6px;padding-top:6px;padding-bottom:0}
+  nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px;margin:0 -4px}
+  nav::-webkit-scrollbar{display:none}
+  nav a{white-space:nowrap;padding:12px 12px;min-height:44px;box-sizing:border-box}
+  select,input[type=text],input[type=number],input[type=email],input[type=tel],input[type=search],textarea{font-size:16px;min-height:44px}
+  .chip{padding:10px 14px;min-height:40px;font-size:14px}
+  .btn{min-height:46px}
+  .fav{width:44px;height:44px;top:6px;right:6px}
+  .panel{padding:14px}.panel h2{font-size:22px}.panel .price{font-size:28px}
+  .gnav{width:44px;height:44px}
+  .gth{flex:0 0 64px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  body{overflow-x:hidden}
 }
 @media (prefers-reduced-motion:no-preference){.card{transition:box-shadow .15s}.card:hover{box-shadow:0 6px 18px rgba(17,17,19,.12)}}
 </style>
